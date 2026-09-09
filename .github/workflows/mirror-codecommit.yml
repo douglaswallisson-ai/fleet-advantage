@@ -19,5 +19,9 @@ jobs:
           CODECOMMIT_USERNAME: ${{ secrets.CODECOMMIT_USERNAME }}
           CODECOMMIT_PASSWORD: ${{ secrets.CODECOMMIT_PASSWORD }}
         run: |
-          git remote add codecommit https://${CODECOMMIT_USERNAME}:${CODECOMMIT_PASSWORD}@git-codecommit.us-east-1.amazonaws.com/v1/repos/pagina-ss-telematica
-          git push codecommit main
+          CLEAN_USER=$(printf '%s' "$CODECOMMIT_USERNAME" | tr -d '[:space:]')
+          CLEAN_PASS=$(printf '%s' "$CODECOMMIT_PASSWORD" | tr -d '[:space:]')
+          ENC_USER=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$CLEAN_USER")
+          ENC_PASS=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$CLEAN_PASS")
+          git remote add codecommit "https://${ENC_USER}:${ENC_PASS}@git-codecommit.us-east-1.amazonaws.com/v1/repos/pagina-ss-telematica"
+          git push codecommit HEAD:main
