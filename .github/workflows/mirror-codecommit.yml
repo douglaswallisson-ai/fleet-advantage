@@ -1,0 +1,23 @@
+name: Mirror to CodeCommit
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to CodeCommit
+        env:
+          CODECOMMIT_USERNAME: ${{ secrets.CODECOMMIT_USERNAME }}
+          CODECOMMIT_PASSWORD: ${{ secrets.CODECOMMIT_PASSWORD }}
+        run: |
+          git remote add codecommit https://${CODECOMMIT_USERNAME}:${CODECOMMIT_PASSWORD}@git-codecommit.us-east-1.amazonaws.com/v1/repos/pagina-ss-telematica
+          git push codecommit main
