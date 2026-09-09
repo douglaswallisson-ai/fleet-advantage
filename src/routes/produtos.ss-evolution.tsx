@@ -14,9 +14,9 @@ export const Route = createFileRoute("/produtos/ss-evolution")({
   head: () =>
     pageHead({
       path: "/produtos/ss-evolution",
-      title: "SS Evolution — AI Fleet Manager | SS Telemática",
+      title: "SS Evolution — AI Ops Advisor | SS Telemática",
       description:
-        "AI Fleet Manager, integrações ERP/TMS e SLA dedicado para frotas que buscam automação de decisão em escala.",
+        "AI Ops Advisor, integrações ERP/TMS e SLA dedicado para frotas que buscam automação de decisão em escala.",
     }),
 });
 
@@ -77,13 +77,13 @@ function FleetManager() {
             cheia de números
           </h2>
           <p className="mt-5 text-muted-foreground">
-            O AI Fleet Manager reúne os sinais de consumo, comportamento e operação de toda a frota
+            O AI Ops Advisor reúne os sinais de consumo, comportamento e operação de toda a frota
             — a mesma base de dados do SS Performance — e organiza isso em um plano de ação
             priorizado. Em vez de o gestor abrir vários dashboards para descobrir onde agir, a
             plataforma já aponta a prioridade.
           </p>
           <ul className="mt-6 space-y-2.5 text-sm">
-            {["Tudo do SS Performance", "AI Fleet Manager — plano de ação automatizado"].map(
+            {["Tudo do SS Performance", "AI Ops Advisor — plano de ação automatizado"].map(
               (f) => (
                 <li key={f} className="flex items-start gap-2">
                   <ListChecks className="mt-0.5 h-4 w-4 shrink-0 text-brand-green" />

@@ -4,7 +4,7 @@ import { CONTACT, SITE } from "@/lib/site-config";
 import { OPEN_CONSENT_EVENT } from "@/lib/analytics";
 
 const PRODUTOS = [
-  { label: "AI Fleet Manager", href: "/#solucoes" },
+  { label: "AI Ops Advisor", href: "/#solucoes" },
   { label: "Monitoramento de Pneus", href: "/#solucoes" },
   { label: "Câmeras com IA", href: "/#solucoes" },
   { label: "Copiloto do Motorista", href: "/#copiloto" },
