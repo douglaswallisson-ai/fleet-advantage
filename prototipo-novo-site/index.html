@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SS Telemática — Transformando dados em decisão</title>
+<meta name="description" content="Telemetria e gestão de frotas que mostram o que fazer, não só o que aconteceu. 12 anos de estrada, parte do grupo Modaxo.">
+<link rel="icon" href="img/ss-orb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     Protótipo v2 — paleta azul da marca SS (navy/azul/céu),
+     verde apenas como detalhe. Base de densidade do sistema.
+     ============================================================ */
+  :root{
+    --navy:#20448c;
+    --navy-deep:#152a52;
+    --blue:#2651a6;
+    --sky:#32a9d9;
+    --sky-soft:#7cc9ea;
+    --green:#7fbf50;
+    --ink:#27324a;
+    --muted:#69748a;
+    --canvas:#f2f5f9;
+    --border:#dfe5ec;
+    --navy-tint:#e8f1fa;
+    --radius:0px; /* tudo quadrado, decisão do Douglas */
+    --shadow-card:0 1px 1px rgba(32,68,140,.12),0 2px 1px -1px rgba(32,68,140,.10),0 1px 3px rgba(32,68,140,.18);
+    --shadow-lift:0 18px 44px -18px rgba(21,42,82,.45);
+    --max:1140px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.18;font-weight:700;color:var(--navy)}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  section{padding:92px 0}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+  .kicker::before{content:"";width:22px;height:3px;background:linear-gradient(90deg,var(--sky),var(--green));border-radius:0}
+  .h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:14px}
+  .lead{color:var(--muted);font-size:17px;max-width:640px}
+  .center{text-align:center}
+  .center .lead{margin:0 auto}
+  .grid{display:grid;gap:20px}
+  .cols-2{grid-template-columns:repeat(2,1fr)}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .cols-4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:960px){.cols-4{grid-template-columns:repeat(2,1fr)}.cols-3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr}}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:600;font-size:15px;transition:.2s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;box-shadow:0 8px 20px -10px rgba(32,68,140,.6)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(32,68,140,.65)}
+  .btn-sky{background:var(--sky);color:#fff}
+  .btn-sky:hover{background:#2b96c2;transform:translateY(-2px)}
+  .btn-green{background:linear-gradient(135deg,#6ab344,var(--green));color:#fff;box-shadow:0 8px 20px -10px rgba(90,154,60,.7)}
+  .btn-green:hover{background:#5a9a3c;transform:translateY(-2px)}
+  .btn-ghost{border-color:var(--border);color:var(--ink);background:#fff}
+  .btn-ghost:hover{border-color:var(--sky);color:var(--blue)}
+  .btn-ghost-dark{border-color:rgba(255,255,255,.35);color:#fff;background:transparent}
+  .btn-ghost-dark:hover{background:rgba(255,255,255,.1)}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:26px;transition:box-shadow .22s,transform .22s,border-color .22s}
+  .card:hover{box-shadow:var(--shadow-lift);transform:translateY(-4px);border-color:#c9d6ea}
+  .card h3{font-size:18px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14.5px}
+
+  /* Chips de ícone: gradiente azul, ícone branco; pop no hover do cartão */
+  .ic{width:46px;height:46px;border-radius:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;margin-bottom:16px;flex:none;box-shadow:0 6px 14px -6px rgba(38,81,166,.5);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .ic svg{width:23px;height:23px}
+  .ic.deep{background:linear-gradient(135deg,var(--navy-deep),var(--blue))}
+  .ic.skyer{background:linear-gradient(135deg,var(--sky),#5ec0e6)}
+  .ic.leafy{background:linear-gradient(135deg,#5a9a3c,var(--green))}
+  .card:hover .ic{transform:scale(1.12) rotate(-4deg)}
+
+  /* ---------- Barra de progresso de leitura ---------- */
+  #prog{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sky),var(--blue));z-index:100;width:0;transition:width .1s linear}
+
+  /* ---------- Nav ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .nav-in{max-width:var(--max);margin:0 auto;padding:0 24px;height:66px;display:flex;align-items:center;gap:28px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .logo b{color:var(--navy)}
+  .nav-links{display:flex;gap:26px;margin-left:auto;font-size:14.5px;font-weight:500;color:var(--muted)}
+  .nav-links a{padding:4px 0;border-bottom:2px solid transparent;transition:.15s}
+  .nav-links a:hover{color:var(--blue);border-color:var(--sky)}
+  .nav-cta{margin-left:8px}
+  .burger{display:none;margin-left:auto;background:none;border:1px solid var(--border);padding:8px 10px;cursor:pointer;color:var(--ink)}
+  @media(max-width:1020px){
+    .nav-links,.nav-cta{display:none}
+    .burger{display:block}
+    .nav-open .nav-links{display:flex;flex-direction:column;position:absolute;top:66px;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);padding:18px 24px;gap:14px;margin:0}
+  }
+
+  /* ---------- Hero em carrossel (imagem ou vídeo em tela cheia) ---------- */
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(127,191,80,.55)}70%{box-shadow:0 0 0 7px rgba(127,191,80,0)}100%{box-shadow:0 0 0 0 rgba(127,191,80,0)}}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.14) translate(-1.5%,-1.5%)}}
+  .hero-frame{padding:16px 18px 0;background:#fff}
+  .hero{--hx:max(64px,calc((100% - var(--max))/2 + 24px));position:relative;height:calc(100vh - 66px - 16px);height:calc(100svh - 66px - 16px);min-height:440px;overflow:hidden;background:var(--navy-deep);color:#fff}
+  .hs-slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+  .hs-slide.on{opacity:1;z-index:1}
+  .hs-slide img,.hs-slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08);transition:transform 7s linear}
+  .hs-slide.on img,.hs-slide.on video{transform:scale(1)}
+  .hs-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,27,56,.72) 0%,rgba(13,27,56,.35) 42%,rgba(13,27,56,0) 70%),linear-gradient(0deg,rgba(13,27,56,.55) 0%,transparent 35%)}
+  .hs-copy{position:absolute;left:var(--hx);bottom:clamp(96px,17vh,150px);z-index:2;max-width:860px}
+  .hs-ic{width:26px;height:26px;margin-bottom:22px;opacity:0;transform:translateY(10px);transition:.7s .25s}
+  .hero h1{font-size:clamp(36px,min(5.4vw,9.5vh),76px);font-weight:300;line-height:1.06;letter-spacing:-.025em;color:#fff;opacity:0;transform:translateY(18px);transition:.8s .35s}
+  .hero h1 b{font-weight:600}
+  .hs-btn{display:inline-flex;align-items:center;gap:12px;margin-top:clamp(20px,4vh,34px);background:#fff;color:var(--navy-deep);font-size:14.5px;font-weight:500;padding:14px 26px;border-radius:999px;box-shadow:0 10px 30px -12px rgba(0,0,0,.45);opacity:0;transform:translateY(14px);transition:.7s .5s,background .15s,color .15s}
+  .hs-btn:hover{background:var(--green)}
+  .hs-btn svg{width:16px;height:16px;transition:transform .2s}
+  .hs-btn:hover svg{transform:translateX(4px)}
+  .hs-slide.on .hs-ic,.hs-slide.on h1,.hs-slide.on .hs-btn{opacity:1;transform:none}
+  .hs-bars{position:absolute;left:var(--hx);right:var(--hx);bottom:clamp(22px,5vh,44px);z-index:3;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+  .hs-bar{cursor:pointer;padding-top:14px;background:none;border:none;text-align:left;color:rgba(255,255,255,.6);font:inherit}
+  .hs-bar span{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px;transition:color .2s}
+  .hs-bar i{display:block;height:2px;background:rgba(255,255,255,.28);position:relative;overflow:hidden}
+  .hs-bar i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(var(--p,0));transform-origin:left}
+  .hs-bar.done i::after{transform:scaleX(1)}
+  .hs-bar.cur span,.hs-bar:hover span{color:#fff}
+  @media(max-width:860px){
+    .hero-frame{padding:10px 10px 0}
+    .hs-copy{left:26px;right:26px;bottom:120px}
+    .hs-bars{left:26px;right:26px;bottom:34px}
+    .hs-bar span{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){.hs-slide,.hs-slide img,.hs-slide video,.hs-ic,.hero h1,.hs-btn{transition:none!important}}
+
+  /* Barra de números com contadores */
+  .stats{border-bottom:1px solid var(--border);background:#fff}
+  .stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding-top:34px;padding-bottom:34px;gap:18px}
+  @media(max-width:760px){.stats .wrap{grid-template-columns:repeat(2,1fr)}}
+  .stat b{display:block;font-size:32px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+  .stat b i{font-style:normal;color:var(--sky)}
+  .stat span{font-size:13.5px;color:var(--muted)}
+
+  .sec-canvas{background:var(--canvas)}
+  .num{font-size:13px;font-weight:800;color:#5a9a3c;letter-spacing:.08em;margin-bottom:10px;display:block}
+
+  /* ---------- Resultados (banda escura) ---------- */
+  .dark{background:linear-gradient(135deg,var(--navy-deep) 0%,var(--navy) 100%);color:#fff;position:relative;overflow:hidden}
+  .dark-neural{background:linear-gradient(100deg,rgba(13,25,48,.94) 0%,rgba(21,42,82,.88) 55%,rgba(32,68,140,.82) 100%),url('img/neural.jpg') center/cover no-repeat}
+  .dark h2,.dark h3,.dark h4{color:#fff}
+  .dark .kicker{color:var(--sky-soft)}
+  .dark .lead{color:rgba(255,255,255,.72)}
+  .res-top{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}
+  @media(max-width:920px){.res-top{grid-template-columns:1fr;gap:28px}}
+  .res-pulse canvas{width:100%;height:400px;display:block}
+  @media(max-width:920px){.res-pulse canvas{height:280px}}
+  .big-money{font-size:clamp(52px,7vw,84px);font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+  .big-money small{font-size:clamp(18px,2vw,24px);font-weight:600;color:var(--sky-soft);display:block;margin-top:8px;letter-spacing:0}
+  .res-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:48px}
+  @media(max-width:960px){.res-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:640px){.res-grid{grid-template-columns:repeat(2,1fr)}}
+  .res{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:22px 18px;transition:.2s}
+  .res:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
+  .res b{font-size:30px;font-weight:800;color:var(--sky-soft);font-variant-numeric:tabular-nums}
+  .res h4{font-size:14px;margin:6px 0 4px;font-weight:600}
+  .res span{font-size:12.5px;color:rgba(255,255,255,.6)}
+  .res .bar{height:4px;border-radius:0;background:rgba(255,255,255,.14);margin-top:14px;overflow:hidden}
+  .res .bar i{display:block;height:100%;width:0;border-radius:0;background:linear-gradient(90deg,var(--sky),var(--green));transition:width 1.4s cubic-bezier(.22,1,.36,1) .35s}
+  .res.on .bar i{width:var(--w)}
+  .fonte{margin-top:28px;font-size:12.5px;color:rgba(255,255,255,.55)}
+  .fonte a{color:var(--sky-soft);border-bottom:1px dotted}
+
+  /* ---------- Split ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  @media(max-width:920px){.split{grid-template-columns:1fr}}
+  .img-frame{border-radius:0;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow-lift)}
+  .img-frame img{transition:transform .6s ease}
+  .img-frame:hover img{transform:scale(1.04)}
+  .check-list{list-style:none;margin-top:22px;display:grid;gap:13px}
+  .check-list li{display:flex;gap:11px;font-size:15px;align-items:flex-start}
+  .check-list li svg{width:19px;height:19px;color:#5a9a3c;flex:none;margin-top:3px}
+  .check-list li b{font-weight:600;color:var(--navy)}
+  .check-list li span{color:var(--muted)}
+
+  /* ---------- CAN ---------- */
+  .can-badge{font-size:48px;font-weight:800;color:var(--blue)}
+  .can-group{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-card);overflow:hidden;transition:.2s}
+  .can-group:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .can-group h4{padding:14px 20px;border-bottom:1px solid var(--border);font-size:14px;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:9px;background:#f8fafc;color:var(--navy)}
+  .can-group h4 .dot{width:9px;height:9px;background:var(--sky)}
+  .can-group ul{list-style:none;padding:14px 20px;display:grid;gap:7px}
+  .can-group li{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .can-group li::before{content:"";width:4px;height:4px;border-radius:0;background:var(--border);flex:none}
+
+  /* Frentes de eventos: estilo da faixa de números do hero */
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .frentes-open{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+  @media(max-width:920px){.frentes-open{grid-template-columns:1fr;gap:36px}}
+  .fo b{display:block;font-size:32px;font-weight:800;color:var(--sky);line-height:1.15;margin-bottom:6px;transition:transform .18s}
+  .fo b i{font-style:normal}
+  .fo b .count{font-size:13.5px;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+  .fo b.bump{transform:translateY(-2px) scale(1.03)}
+  .fo-desc{display:block;font-size:14.5px;color:var(--ink);font-weight:600;margin-bottom:8px}
+  .fo-ev{font-size:13px;color:var(--muted);line-height:1.75}
+  /* Tooltip: exemplo de alerta no hover */
+  .fo{position:relative}
+  .fo-tip{position:absolute;left:0;bottom:calc(100% + 16px);width:320px;max-width:calc(100vw - 48px);background:var(--navy-deep);padding:16px 18px 15px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .22s,transform .22s,visibility .22s;z-index:6;box-shadow:0 20px 48px rgba(13,26,52,.38);pointer-events:none;text-align:left}
+  .fo:hover .fo-tip{opacity:1;visibility:visible;transform:translateY(0)}
+  .fo-tip::after{content:"";position:absolute;bottom:-5px;left:26px;width:10px;height:10px;background:var(--navy-deep);transform:rotate(45deg)}
+  .fo-tip-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .fo-tip-head i{width:8px;height:8px;background:var(--green);flex:none;animation:blink 1.6s infinite}
+  .fo-tip-head b{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sky-soft)}
+  .fo-tip-head span{margin-left:auto;font-size:11px;color:#8da3c9}
+  .fo-tip-veic{display:block;font-size:13.5px;font-weight:700;color:#fff;margin-bottom:5px}
+  .fo-tip-txt{display:block;font-size:12.5px;color:#c7d4ea;line-height:1.6}
+  @media(prefers-reduced-motion:reduce){.fo-tip{transition:none}.fo-tip-head i{animation:none}}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .tag{font-size:12px;font-weight:500;background:var(--canvas);border:1px solid var(--border);color:var(--ink);border-radius:0;padding:4px 11px;transition:.15s}
+  .card:hover .tag{border-color:#c9d6ea}
+
+  .mod{position:relative;overflow:hidden}
+  .mod::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--sky),var(--green));opacity:0;transition:.2s}
+  .mod:hover::before{opacity:1}
+  .mod .tag{margin-top:12px;display:inline-block}
+
+  /* ===== Segmentos: três cards em leque ===== */
+  #segmentos{background:var(--canvas);padding:92px 0 80px;overflow:hidden}
+  .sg2-head{max-width:640px;margin:0 auto 34px}
+  .sg2-title{color:var(--navy);font-size:clamp(36px,4.6vw,58px);font-weight:300;line-height:1.06;letter-spacing:-.025em}
+  .sg2-title b{font-weight:600}
+  .sg2-sub{margin-top:16px;font-size:16.5px;line-height:1.6;color:var(--muted)}
+  .sg2-fan{position:relative;height:420px;max-width:1140px;margin:0 auto}
+  .sg2-card{position:absolute;left:50%;top:10px;width:600px;height:380px;margin-left:-300px;overflow:hidden;background:#152a52;cursor:pointer;outline:none;box-shadow:0 34px 60px -30px rgba(21,42,82,.6);transition:transform .75s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+  .sg2-card[data-pos=c]{z-index:3;transform:none;cursor:default;box-shadow:0 40px 70px -28px rgba(21,42,82,.7)}
+  .sg2-card[data-pos=l]{z-index:1;transform:translateX(-62%) translateY(22px) rotate(-5deg) scale(.74)}
+  .sg2-card[data-pos=r]{z-index:1;transform:translateX(62%) translateY(22px) rotate(5deg) scale(.74)}
+  .sg2-card[data-pos=l]:hover,.sg2-card[data-pos=l]:focus-visible{transform:translateX(-66%) translateY(12px) rotate(-4deg) scale(.76)}
+  .sg2-card[data-pos=r]:hover,.sg2-card[data-pos=r]:focus-visible{transform:translateX(66%) translateY(12px) rotate(4deg) scale(.76)}
+  .sg2-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(1) contrast(1.06);transform:scale(1.02);transition:filter .6s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .sg2-card::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,#3a6bc4 0%,#1d3f86 55%,#152a52 100%);mix-blend-mode:multiply;opacity:.9;transition:opacity .55s}
+  .sg2-card[data-pos=c]::before{opacity:.72}
+  .sg2-card[data-pos=c]:hover::before{opacity:.12}
+  .sg2-card[data-pos=c]:hover img{filter:none;transform:scale(1.05)}
+  .sg2-card::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(14,30,64,.88) 0%,rgba(14,30,64,0) 42%)}
+  .sg2-txt{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 26px 24px}
+  .sg2-n{display:block;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sky-soft);margin-bottom:6px}
+  .sg2-card[data-pos=c] .sg2-n{color:var(--green)}
+  .sg2-card h3{color:#fff;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-.02em}
+  .sg2-card[data-pos=l] .sg2-txt,.sg2-card[data-pos=r] .sg2-txt{opacity:0;transition:opacity .3s}
+  .sg2-card[data-pos=l]:hover .sg2-txt,.sg2-card[data-pos=r]:hover .sg2-txt{opacity:1}
+  .sg2-info{display:grid;max-width:620px;margin:18px auto 0;text-align:center}
+  .sg2-panel{grid-area:1/1;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s;pointer-events:none}
+  .sg2-panel.on{opacity:1;transform:none;pointer-events:auto}
+  .sg2-panel p{font-size:16px;line-height:1.6;color:var(--ink)}
+  .sg2-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:14px}
+  .sg2-chips span{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:#fff;border:1px solid var(--border);padding:5px 10px}
+  .sg2-tabs{display:flex;justify-content:center;gap:8px;margin-top:26px}
+  .sg2-tabs button{font:500 13px 'DM Sans',sans-serif;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:999px;padding:9px 18px;cursor:pointer;transition:.2s}
+  .sg2-tabs button:hover{color:var(--blue);border-color:var(--sky)}
+  .sg2-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  @media(max-width:1100px){
+    .sg2-fan{height:360px}
+    .sg2-card{width:500px;height:316px;margin-left:-250px}
+    .sg2-card[data-pos=l]{transform:translateX(-46%) translateY(20px) rotate(-5deg) scale(.74)}
+    .sg2-card[data-pos=r]{transform:translateX(46%) translateY(20px) rotate(5deg) scale(.74)}
+  }
+  @media(max-width:700px){
+    .sg2-fan{height:calc(min(340px,82vw) * .64 + 40px)}
+    .sg2-card{width:min(340px,82vw);height:calc(min(340px,82vw) * .64);margin-left:calc(min(340px,82vw) / -2)}
+    .sg2-card[data-pos=l],.sg2-card[data-pos=l]:hover,.sg2-card[data-pos=l]:focus-visible{transform:translateX(-24%) translateY(14px) rotate(-5deg) scale(.8)}
+    .sg2-card[data-pos=r],.sg2-card[data-pos=r]:hover,.sg2-card[data-pos=r]:focus-visible{transform:translateX(24%) translateY(14px) rotate(5deg) scale(.8)}
+    .sg2-card[data-pos=l]:hover .sg2-txt,.sg2-card[data-pos=r]:hover .sg2-txt{opacity:0}
+    .sg2-txt{padding:14px 16px 16px}
+    .sg2-card h3{font-size:20px}
+    .sg2-panel p{font-size:15px}
+  }
+  @media(prefers-reduced-motion:reduce){.sg2-card,.sg2-card img,.sg2-panel{transition:none}}
+
+/* ===== Módulos: mosaico escuro com fotos desbotadas ===== */
+  #modulos{background:#fff;padding:92px 0 80px}
+  .mx-wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+  .mx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}
+  #modulos .kicker{margin:0}
+  .mx-mono{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .mx-stage{position:relative}
+  .mx-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .mx{position:relative;aspect-ratio:3/5;overflow:hidden;background:#0b1020;outline:none}
+  .mx.rv{transition-delay:calc(var(--i,0) * 55ms)}
+  .mx img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(1) contrast(1.08);transform:scale(1.02);transition:filter .55s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .mx::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,30,64,.94) 8%,rgba(14,30,64,0) 62%);opacity:.55;transition:opacity .4s;z-index:1}
+  .mx::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,#3a6bc4 0%,#1d3f86 55%,#152a52 100%);mix-blend-mode:multiply;transition:opacity .55s;opacity:.88}
+  .mx:hover::before,.mx:focus::before{opacity:0}
+  .mx.up::after{background:linear-gradient(180deg,rgba(14,30,64,.94) 8%,rgba(14,30,64,0) 62%)}
+  .mx-txt{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 18px;z-index:2}
+  .mx.up .mx-txt{bottom:auto;top:0}
+  .mx-n{display:block;font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.1em;color:var(--sky-soft);margin-bottom:6px;transition:color .3s}
+  .mx h3{color:#fff;font-size:17px;font-weight:500;line-height:1.22;letter-spacing:-.01em}
+  .mx-desc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.22,1,.36,1),opacity .35s}
+  .mx-desc>div{overflow:hidden}
+  .mx-desc p{font-size:13px;line-height:1.5;color:#c9d3e6;padding-top:9px}
+  .mx-tag{display:inline-block;margin-top:10px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);border:1px solid rgba(127,191,80,.5);padding:3px 8px}
+  .mx:hover img,.mx:focus-visible img,.mx:focus img{filter:none;transform:scale(1.08)}
+  .mx:hover::after,.mx:focus::after{opacity:1}
+  .mx:hover .mx-desc,.mx:focus .mx-desc{grid-template-rows:1fr;opacity:1}
+  .mx:hover .mx-n,.mx:focus .mx-n{color:var(--green)}
+  .mx:focus-visible{box-shadow:inset 0 0 0 2px var(--sky)}
+  .mx-big{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;text-align:center;margin:0;color:#fff;font-size:clamp(56px,8.6vw,132px);font-weight:500;line-height:.95;letter-spacing:-.035em;text-shadow:0 8px 44px rgba(0,0,0,.6);transition:opacity .35s}
+  .mx-stage:has(.mx:hover) .mx-big,.mx-stage:has(.mx:focus) .mx-big{opacity:.08}
+  .mx-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:30px}
+  .mx-foot p{max-width:520px;font-size:16px;line-height:1.6;color:var(--muted)}
+  .mx-tap{display:none}
+  @media(max-width:1000px){
+    .mx-grid{grid-template-columns:repeat(3,1fr)}
+    .mx{aspect-ratio:4/5}
+    .mx::after,.mx::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,#3a6bc4 0%,#1d3f86 55%,#152a52 100%);mix-blend-mode:multiply;transition:opacity .55s;opacity:.88}
+  .mx:hover::before,.mx:focus::before{opacity:0}
+  .mx.up::after{background:linear-gradient(0deg,rgba(14,30,64,.94) 8%,rgba(14,30,64,0) 62%)}
+    .mx.up .mx-txt{top:auto;bottom:0}
+    .mx-big{position:static;transform:none;text-align:left;font-size:clamp(42px,9vw,76px);margin-bottom:26px}
+    .mx-stage:has(.mx:hover) .mx-big,.mx-stage:has(.mx:focus) .mx-big{opacity:1}
+    .mx-foot{flex-direction:column;align-items:flex-start;gap:14px}
+  }
+  @media(hover:none) and (min-width:601px){
+    .mx img{filter:grayscale(.4) brightness(.95)}
+    .mx::before{opacity:.7}
+    .mx::after{opacity:1}
+    .mx-desc{grid-template-rows:1fr;opacity:1}
+    .mx-hover{display:none}
+  }
+  @media(max-width:600px){
+    .mx-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+    .mx{aspect-ratio:3/4.4}
+    .mx-txt{padding:12px 12px 14px}
+    .mx h3{font-size:15px}
+    .mx-desc p{font-size:12.5px}
+    .mx-hover{display:none}
+    .mx-tap{display:inline}
+  }
+  @media(prefers-reduced-motion:reduce){.mx img,.mx-desc,.mx-big{transition:none}}
+
+  /* ---------- IA ---------- */
+  .ia-hero{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:48px}
+  @media(max-width:920px){.ia-hero{grid-template-columns:1fr}}
+  /* Sinais em contexto (animação da seção de IA) */
+  .sinais svg{display:block;width:100%;height:auto;box-shadow:var(--shadow-card)}
+  .sg-mono{font-family:'DM Mono',ui-monospace,Consolas,monospace}
+  .sg-num{font-family:'DM Sans',sans-serif;font-weight:400;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  #sg-acoes{font-weight:500;transition:opacity .25s}
+  .sg-spin{transform-box:view-box;transform-origin:352px 318px;animation:sgspin 60s linear infinite}
+  .sg-rev{animation-duration:45s;animation-direction:reverse}
+  @keyframes sgspin{to{transform:rotate(360deg)}}
+  .sg-glow{transform-box:view-box;transform-origin:352px 318px;animation:sgbreath 6s ease-in-out infinite alternate}
+  @keyframes sgbreath{from{transform:scale(.94);opacity:.8}to{transform:scale(1.04);opacity:1}}
+  .sg-halo{transform-box:fill-box;transform-origin:center;animation:sghalo 2.2s ease-out infinite}
+  @keyframes sghalo{0%{transform:scale(.6);opacity:.35}100%{transform:scale(1.6);opacity:0}}
+  .sg-ping{opacity:0;transform-box:fill-box;transform-origin:center}
+  .sg-node.hit .sg-ping{animation:sgping .9s ease-out}
+  @keyframes sgping{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+  .sg-orbit{transform-box:view-box;transform-origin:352px 318px;animation:sgspin 7s linear infinite}
+  .sg-orbit2{animation-duration:11s;animation-direction:reverse}
+  .sg-core-glow{transform-box:view-box;transform-origin:352px 318px;opacity:.7}
+  .sinais.pulse .sg-core-glow{animation:sgcore 1.1s ease-out}
+  @keyframes sgcore{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.15);opacity:.7}}
+  @media(prefers-reduced-motion:reduce){.sg-spin,.sg-glow,.sg-halo,.sg-orbit{animation:none}}
+  .steps{display:grid;gap:16px;margin-top:20px}
+  .step{display:flex;gap:14px}
+  .step b{width:30px;height:30px;border-radius:0;background:linear-gradient(135deg,var(--blue),var(--sky));color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+  .step div{font-size:14.5px;color:var(--muted)}
+  .step div strong{color:var(--navy);display:block;font-size:15px}
+  .selma-card{display:flex;gap:22px;align-items:center}
+  .selma-card img{width:120px;border-radius:0}
+  @media(max-width:640px){.selma-card{flex-direction:column;align-items:flex-start}}
+
+  /* ---------- Videotelemetria ---------- */
+  .video-dark .card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);box-shadow:none}
+  .video-dark .card h3{color:#fff}
+  .video-dark .card p{color:rgba(255,255,255,.65)}
+  .video-dark .card:hover{transform:translateY(-3px);border-color:rgba(50,169,217,.55)}
+  .video-dark .ic{background:linear-gradient(135deg,rgba(50,169,217,.95),rgba(38,81,166,.95))}
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+  .pill{font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);border-radius:0;padding:7px 15px;display:flex;align-items:center;gap:8px}
+  .pill svg{width:14px;height:14px;color:var(--green)}
+
+  /* ---------- Destaque: regeneração DPF ---------- */
+  .tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px}
+  @media(max-width:640px){.tipos{grid-template-columns:1fr}}
+  .tipo{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:16px;transition:.2s}
+  .tipo:hover{border-color:rgba(127,191,80,.6);transform:translateY(-3px)}
+  .tipo b{display:block;font-size:14.5px;color:#fff;margin-bottom:5px}
+  .tipo span{font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.5}
+  .steps-dark .step b{background:linear-gradient(135deg,#5a9a3c,var(--green))}
+  .steps-dark .step div{color:rgba(255,255,255,.65)}
+  .steps-dark .step div strong{color:#fff}
+
+  /* ---------- Destaque: contagem de passageiros ---------- */
+  .contagem-frame{position:relative}
+  .contagem-chip{position:absolute;top:14px;left:14px;background:rgba(13,25,48,.85);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12.5px;font-weight:600;padding:8px 13px;display:flex;gap:8px;align-items:center;backdrop-filter:blur(4px)}
+  .contagem-chip .dot{width:7px;height:7px;background:var(--green);animation:pulse 2s infinite;flex:none}
+  .cont-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;margin-top:30px;border-top:1px solid rgba(255,255,255,.14)}
+  @media(max-width:640px){.cont-stats{grid-template-columns:1fr}}
+  .cont-stat{padding:18px 0 4px}
+  
+  .cont-stat b{display:block;font-size:15px;color:#fff;margin-bottom:5px}
+  .cont-stat span{font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.5}
+
+  .video-dark{padding-bottom:0}
+  .familia{position:relative;overflow:hidden;margin-top:72px;width:100%}
+  .familia img{width:100%;height:clamp(460px,33vw,1000px);object-fit:cover;object-position:center 30%;animation:kb 30s ease-in-out infinite alternate}
+  .familia .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,42,82,.84) 0%,rgba(21,42,82,.25) 65%,transparent);display:flex;align-items:center}
+  .familia .ov-in{padding:48px 24px;max-width:584px;margin-left:max(0px,calc((100vw - 1140px)/2))}
+  .familia h3{color:#fff;font-size:clamp(22px,2.8vw,32px);margin-bottom:12px}
+  .familia p{color:rgba(255,255,255,.8);font-size:15.5px}
+  @media(max-width:700px){.familia img{height:520px}.familia .ov{background:linear-gradient(0deg,rgba(21,42,82,.88) 20%,rgba(21,42,82,.2))} .familia .ov-in{align-self:flex-end;padding:28px}}
+
+  /* ---------- Planos ---------- */
+  .plano{display:flex;flex-direction:column}
+  .plano .num{color:var(--muted)}
+  .plano h3{font-size:21px}
+  .plano .sub{font-size:13.5px;color:var(--muted);margin-bottom:18px}
+  .plano ul{list-style:none;display:grid;gap:10px;margin:0 0 22px;flex:1}
+  .plano li{display:flex;gap:9px;font-size:14px;align-items:flex-start}
+  .plano li svg{width:16px;height:16px;color:#5a9a3c;flex:none;margin-top:3px}
+  .plano.destaque{border-color:var(--blue);border-width:2px;position:relative}
+  .plano.destaque::after{content:"Mais completo";position:absolute;top:-12px;right:18px;background:linear-gradient(135deg,var(--sky),var(--green));color:#fff;font-size:11.5px;font-weight:700;padding:3px 12px;border-radius:0}
+  .plano .herda{font-size:12.5px;font-weight:600;color:#5a9a3c;background:#eef7e9;padding:7px 12px;margin-bottom:14px;display:inline-block}
+
+  /* ---------- Clientes: marquee ---------- */
+  .marquee{overflow:hidden;margin-top:36px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+  .mq-track:hover{animation-play-state:paused}
+  .mq-set{display:flex;align-items:center;gap:64px;padding-right:64px}
+  .mq-set img{height:46px;max-width:150px;width:auto;object-fit:contain;transition:transform .2s}
+  .mq-set img:hover{transform:scale(1.08)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){.mq-track{animation:none;flex-wrap:wrap}.familia img{animation:none}.b1,.b2{animation:none}}
+
+  /* ---------- CTA final ---------- */
+  .cta-fim{background:linear-gradient(135deg,var(--navy-deep) 0%,var(--blue) 120%);color:#fff;padding:64px 48px;text-align:center;position:relative;overflow:hidden}
+  .cta-fim::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:var(--sky);opacity:.16;filter:blur(80px);top:-180px;right:-100px;animation:drift 20s ease-in-out infinite alternate}
+  @media(max-width:640px){.cta-fim{padding:44px 24px}}
+  .cta-fim h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:12px;color:#fff}
+  .cta-fim p{color:rgba(255,255,255,.75);max-width:560px;margin:0 auto 32px}
+  .cta-opcoes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;position:relative}
+  .cta-op{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:var(--radius);padding:20px 26px;text-align:left;max-width:300px;transition:.2s}
+  .cta-op:hover{background:rgba(255,255,255,.12);transform:translateY(-3px)}
+  .cta-op b{display:block;font-size:16px;margin-bottom:4px;color:var(--sky-soft)}
+  .cta-op span{font-size:13.5px;color:rgba(255,255,255,.7)}
+  .contato-row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;font-size:14.5px;color:rgba(255,255,255,.8);margin-top:28px;position:relative}
+  .contato-row a{display:flex;gap:8px;align-items:center}
+  .contato-row a:hover{color:var(--sky-soft)}
+  .contato-row svg{width:16px;height:16px;color:var(--sky-soft)}
+
+  footer{border-top:1px solid var(--border);padding:42px 0;background:#fff}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .foot small{color:var(--muted);font-size:13px}
+  .foot .modaxo{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+  .foot .modaxo img{height:22px}
+
+  /* ---------- Orb ---------- */
+  .orb{position:relative;width:38px;height:38px;flex:none}
+  .orb img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62%;height:62%}
+  .orb svg{position:absolute;inset:0;overflow:visible}
+  .orb-ring{transform-origin:100px 100px;animation:orb-spin 11s linear infinite}
+  @keyframes orb-spin{to{transform:rotate(360deg)}}
+
+  /* Reveal com stagger (delay via JS) */
+  .rv{opacity:0;transform:translateY(16px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1)}
+  .rv.on{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.orb-ring,.fr-live i,.contagem-chip .dot{animation:none}}
+
+  /* ===== Harmonização com o estilo novo (títulos, números mono, cards limpos) ===== */
+  .h2{font-weight:300;font-size:clamp(30px,3.8vw,48px);line-height:1.08;letter-spacing:-.025em}
+  .h2 b{font-weight:600}
+  .num{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}
+  .dark .num{color:var(--sky-soft)}
+  .card{box-shadow:none}
+  .card:hover{box-shadow:none;transform:none;border-color:var(--sky)}
+  .card h3{font-weight:600}
+  .step b{background:none;border:1px solid var(--border);color:var(--navy);font-family:'DM Mono',monospace;font-size:12.5px;font-weight:500}
+  .steps-dark .step b{background:none;border-color:rgba(255,255,255,.3);color:var(--sky-soft)}
+
+  /* cards com foto no tom azulado */
+  .pc{padding:0;overflow:hidden;display:flex;flex-direction:column}
+  .pc-img{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--navy-deep)}
+  .pc-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(1.18) contrast(1.02);transform:scale(1.02);transition:filter .55s ease,transform .9s cubic-bezier(.22,1,.36,1)}
+  .pc-img::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(160deg,#3a6bc4 0%,#1d3f86 55%,#152a52 100%);mix-blend-mode:multiply;opacity:.78;transition:opacity .55s}
+  .pc:hover .pc-img::before{opacity:.08}
+  .pc:hover .pc-img img{filter:none;transform:scale(1.06)}
+  .pc-body{padding:22px 26px 26px}
+  .selma-card .num{display:block;margin-bottom:8px}
+
+  /* listas com filete (no lugar das grades de caixinhas) */
+  .hl{display:grid;grid-template-columns:repeat(3,1fr);column-gap:44px;border-top:1px solid var(--border)}
+  .hl.hl-4{grid-template-columns:repeat(4,1fr);margin-top:8px;border-top:0}
+  .hl>div{padding:22px 0 24px;border-bottom:1px solid var(--border)}
+  .hl .num{margin-bottom:8px}
+  .hl h3{font-size:17px;font-weight:600;margin-bottom:6px}
+  .hl p{font-size:14.5px;color:var(--muted)}
+  .dark .hl,.dark .hl>div{border-color:rgba(255,255,255,.14)}
+  .dark .hl h3{color:#fff}
+  .dark .hl p{color:rgba(255,255,255,.66)}
+  .pk-title{font-size:clamp(22px,2.4vw,28px);font-weight:300;letter-spacing:-.02em}
+  .pk-title b{font-weight:600}
+  @media(max-width:960px){.hl,.hl.hl-4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.hl,.hl.hl-4{grid-template-columns:1fr}}
+
+  /* serviços em linha do tempo */
+  .tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:36px;padding-top:42px}
+  .tl::before{content:"";position:absolute;left:0;right:0;top:15px;height:1px;background:linear-gradient(90deg,var(--sky),var(--blue))}
+  .tl>div{position:relative}
+  .tl>div::before{content:"";position:absolute;top:-33px;left:0;width:11px;height:11px;background:#fff;border:2px solid var(--blue)}
+  .tl .num{margin-bottom:8px}
+  .tl h3{font-size:18px;font-weight:600;margin-bottom:6px}
+  .tl p{font-size:14.5px;color:var(--muted)}
+  @media(max-width:860px){
+    .tl{grid-template-columns:1fr;gap:28px;padding:0 0 0 30px}
+    .tl::before{left:5px;right:auto;top:6px;bottom:6px;width:1px;height:auto;background:linear-gradient(180deg,var(--sky),var(--blue))}
+    .tl>div::before{top:3px;left:-30px}
+  }
+
+  /* planos no mesmo acabamento */
+  .plano h3{font-weight:600}
+  .plano .herda{color:var(--navy);background:var(--navy-tint);font-weight:500}
+  .plano.destaque::after{background:var(--navy);font-family:'DM Mono',monospace;font-weight:500;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px}
+
+  /* ===== Telas baixas (notebook 13–15", navegador com barras) ===== */
+  @media(max-height:680px) and (min-width:701px){
+    .hs-ic{display:none}
+    .hs-bar span{margin-bottom:8px}
+  }
+
+  /* ===== Fotos coloridas com degradê azul-marinho (no lugar do azulão) ===== */
+  .mx img,.sg2-card img,.pc-img img{filter:saturate(.95) contrast(1.02)}
+  .mx:hover img,.mx:focus img,.sg2-card[data-pos=c]:hover img,.pc:hover .pc-img img{filter:saturate(1.05) contrast(1.02)}
+  .mx::before{mix-blend-mode:normal;opacity:1;background:linear-gradient(0deg,rgba(21,42,82,.9) 0%,rgba(21,42,82,.42) 45%,rgba(21,42,82,.08) 100%)}
+  .mx.up::before{background:linear-gradient(180deg,rgba(21,42,82,.9) 0%,rgba(21,42,82,.42) 45%,rgba(21,42,82,.08) 100%)}
+  .mx::after{display:none}
+  .mx:hover::before,.mx:focus::before{opacity:1;background:linear-gradient(0deg,rgba(21,42,82,.94) 0%,rgba(21,42,82,.6) 55%,rgba(21,42,82,.2) 100%)}
+  .mx.up:hover::before,.mx.up:focus::before{background:linear-gradient(180deg,rgba(21,42,82,.94) 0%,rgba(21,42,82,.6) 55%,rgba(21,42,82,.2) 100%)}
+  .sg2-card::before{mix-blend-mode:normal;opacity:1;background:linear-gradient(15deg,rgba(21,42,82,.88) 0%,rgba(21,42,82,.38) 45%,rgba(21,42,82,0) 78%)}
+  .sg2-card[data-pos=l]::before,.sg2-card[data-pos=r]::before{opacity:1;background:linear-gradient(rgba(21,42,82,.45),rgba(21,42,82,.45)),linear-gradient(15deg,rgba(21,42,82,.88) 0%,rgba(21,42,82,.38) 45%,rgba(21,42,82,0) 78%)}
+  .sg2-card[data-pos=c]::before,.sg2-card[data-pos=c]:hover::before{opacity:1}
+  .sg2-card::after{display:none}
+  .pc-img::before{mix-blend-mode:normal;opacity:1;background:linear-gradient(90deg,rgba(21,42,82,.55) 0%,rgba(21,42,82,.15) 60%,rgba(21,42,82,0) 100%)}
+  .pc:hover .pc-img::before{opacity:.4}
+  @media(max-width:1000px){
+    .mx.up::before,.mx.up:hover::before{background:linear-gradient(0deg,rgba(21,42,82,.9) 0%,rgba(21,42,82,.42) 45%,rgba(21,42,82,.08) 100%)}
+  }
+  @media(hover:none){.mx::before{opacity:1}}
+
+  /* ===== Cada seção visual cabe em uma tela (desktop) ===== */
+  @media(min-width:701px){
+    section{padding:clamp(52px,9vh,92px) 0}
+  }
+  @media(min-width:1001px){
+    #modulos{--P:clamp(24px,4.5vh,72px);padding:var(--P) 0;min-height:480px;height:calc(100vh - 66px);height:calc(100svh - 66px);max-height:1060px;display:flex;flex-direction:column;justify-content:center}
+    #modulos .mx-wrap{width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
+    .mx-head{margin-bottom:clamp(12px,2.2vh,26px)}
+    .mx-stage{flex:1;min-height:0}
+    .mx-grid{height:100%;grid-template-rows:1fr 1fr}
+    .mx{aspect-ratio:auto;height:auto;min-height:0}
+    .mx-big{font-size:clamp(48px,min(8.6vw,17vh),132px)}
+    .mx-foot{margin-top:clamp(12px,2.4vh,30px)}
+    .mx-foot p{font-size:15px}
+  }
+  @media(min-width:1101px){
+    #segmentos{--P:clamp(24px,4.5vh,92px);padding:var(--P) 0;min-height:500px;height:calc(100vh - 66px);height:calc(100svh - 66px);max-height:1080px;display:flex;flex-direction:column;justify-content:center}
+    #segmentos>.wrap{width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
+    .sg2-head{margin-bottom:clamp(8px,1.6vh,30px)}
+    .sg2-title{font-size:clamp(30px,min(4.6vw,6.2vh),58px)}
+    .sg2-fan{flex:1;min-height:0;height:auto;max-height:440px;width:100%;container-type:size}
+    .sg2-card{--cw:min(600px,calc((100cqh - 34px) * 1.579));width:var(--cw);height:auto;aspect-ratio:600/380;margin-left:calc(var(--cw) / -2);top:6px}
+    .sg2-info{margin-top:clamp(8px,1.4vh,18px)}
+    .sg2-tabs{margin-top:clamp(10px,1.8vh,26px)}
+  }
+  @media(min-width:1101px) and (max-height:860px){ .sg2-sub{display:none} }
+  @media(min-width:1101px) and (max-height:700px){ .sg2-tabs{display:none} .sg2-chips{padding-top:8px} }
+  /* Resultados cabe em uma tela */
+  @media(min-width:921px){
+    #resultados{--P:clamp(24px,4.5vh,92px);padding:var(--P) 0;min-height:500px;height:calc(100vh - 66px);height:calc(100svh - 66px);max-height:1000px;display:flex;flex-direction:column;justify-content:center}
+    #resultados>.wrap{width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
+    .res-top{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+    .res-pulse{height:100%;min-height:0;max-height:400px;align-self:center}
+    .res-pulse canvas{height:100%}
+    .big-money{font-size:clamp(44px,min(7vw,11vh),84px)}
+    #resultados .lead{margin-top:clamp(12px,2.6vh,26px)!important;font-size:clamp(15px,2.4vh,18px)}
+    .res-grid{margin-top:clamp(14px,3vh,48px)}
+    .res{padding:clamp(12px,2.2vh,22px) 18px}
+    .res b{font-size:clamp(22px,4.2vh,30px)}
+    .res .bar{margin-top:clamp(8px,1.6vh,14px)}
+    #resultados .fonte{margin-top:clamp(8px,1.6vh,18px)}
+  }
+  /* Planos cabe em uma tela; Módulos adicionais em seção própria */
+  .plano ul{align-content:start}
+  #adicionais{border-top:1px solid var(--border)}
+  @media(min-width:961px){
+    #planos{--P:clamp(24px,4.5vh,92px);padding:var(--P) 0}
+    #planos .center{margin-bottom:clamp(16px,3.4vh,48px)!important}
+    #planos .card.plano{padding-top:clamp(16px,3vh,26px);padding-bottom:clamp(16px,3vh,26px)}
+    .plano .num{margin-bottom:clamp(4px,1vh,10px)}
+    .plano .sub{margin-bottom:clamp(8px,1.8vh,18px)}
+    .plano .herda{margin-bottom:clamp(6px,1.4vh,14px)}
+    .plano ul{gap:clamp(4px,1vh,10px);margin-bottom:clamp(12px,2.4vh,22px)}
+  }
+  @media(min-width:961px) and (max-height:820px){
+    #planos .lead{display:none}
+    #planos .h2 br{display:none}
+  }
+  @media(min-width:961px) and (max-height:700px){
+    .plano.destaque .herda{display:none}
+    .plano li{line-height:1.4}
+    #planos .plano .btn{padding-top:10px;padding-bottom:10px}
+  }
+  /* faixa do abraço: rosto do motorista sempre inteiro */
+  .familia img{object-position:62% 2%;transform-origin:62% 16%;animation-name:kbf}
+  @keyframes kbf{from{transform:scale(1)}to{transform:scale(1.1) translateX(-1.5%)}}
+  /* WhatsApp no contato */
+  .cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+  .btn-wa{display:inline-flex;align-items:center;gap:9px;font-size:16px;padding:15px 30px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45)}
+  .btn-wa:hover{background:rgba(255,255,255,.1);border-color:#fff}
+  .btn-wa svg{width:18px;height:18px}
+  /* links do menu param logo abaixo da barra fixa */
+  html{scroll-padding-top:66px}</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#">
+      <span class="orb">
+        <svg viewBox="0 0 200 200"><defs>
+          <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="18" y1="18" x2="182" y2="182">
+            <stop offset="0%" stop-color="#5db6dd"/><stop offset="50%" stop-color="#2651a6"/><stop offset="100%" stop-color="#3f9fd0"/>
+          </linearGradient></defs>
+          <g class="orb-ring">
+            <path d="M 145.56 173.92 A 86 86 0 0 1 19.21 83.54" fill="none" stroke="url(#g1)" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 30.42 49.46 A 86 86 0 0 1 131.09 20.19" fill="none" stroke="url(#g1)" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 152.95 32.37 A 86 86 0 0 1 177.26 60.48" fill="none" stroke="#7fbf50" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 185.48 90.72 A 86 86 0 0 1 183.90 118.84" fill="none" stroke="#7fbf50" stroke-width="13" stroke-linecap="round"/>
+            <path d="M 171.30 143.42 A 86 86 0 0 1 157.14 162.80" fill="none" stroke="#7fbf50" stroke-width="13" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <img src="img/ss-orb.png" alt="">
+      </span>
+      <b>Telemática</b>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#plataforma">Plataforma</a>
+      <a href="#resultados">Resultados</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#ia">IA</a>
+      <a href="#video">Videotelemetria</a>
+      <a href="#planos">Planos</a>
+    </div>
+    <a href="#contato" class="btn btn-green nav-cta">Fale com a gente</a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<div class="hero-frame">
+<header class="hero" id="hero">
+  <!-- Cada slide aceita uma imagem OU um vídeo. Para vídeo, troque o <img> por:
+       <video src="video/arquivo.mp4" poster="img/capa.jpg" muted playsinline preload="metadata"></video>
+       O slide de vídeo dura o tempo do próprio vídeo; o de imagem dura 6,5 s. -->
+
+  <div class="hs-slide on" data-label="Mobilidade">
+    <video src="video/hero-principal.mp4" poster="img/hero-principal-capa.jpg" muted playsinline preload="auto"></video>
+    <div class="hs-copy">
+      <svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M3 12h3l2.5-6 4 13 3-9 2 2H21"/></svg>
+      <h1>Transformando dados<br><b>em decisão</b></h1>
+      <a class="hs-btn" href="#plataforma">Conhecer a plataforma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hs-slide" data-label="Segurança">
+    <img src="img/familia.jpg" alt="Motorista abraçando a família ao chegar em casa">
+    <div class="hs-copy">
+      <svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <h1>O destino de toda viagem<br><b>é voltar para casa</b></h1>
+      <a class="hs-btn" href="#video">Conhecer a videotelemetria <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hs-slide" data-label="A estrada">
+    <img src="img/onibus-particulas.jpg" alt="Ônibus em movimento envolto por um fluxo de dados">
+    <div class="hs-copy">
+      <svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M3 12h3l2.5-6 4 13 3-9 2 2H21"/></svg>
+      <h1>Cada quilômetro rodado<br><b>vira informação</b></h1>
+      <a class="hs-btn" href="#can">Ver os dados lidos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hs-slide" data-label="A operação">
+    <img src="img/ops-advisor2.jpg" alt="Central de operações monitorando a frota">
+    <div class="hs-copy">
+      <svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/></svg>
+      <h1>Decisão em tempo real,<br><b>24 horas por dia</b></h1>
+      <a class="hs-btn" href="#plataforma">Conhecer a plataforma <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hs-slide" data-label="O motorista">
+    <img src="img/app-motorista.jpg" alt="Motorista usando o aplicativo">
+    <div class="hs-copy">
+      <svg class="hs-ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 3.8-6 7-6s6 2 7 6"/></svg>
+      <h1>O motorista<br><b>no centro da operação</b></h1>
+      <a class="hs-btn" href="#app">Conhecer o app <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+
+  <div class="hs-bars" id="hsBars"></div>
+</header>
+</div>
+
+<!-- ============ NÚMEROS (contadores) ============ -->
+<div class="stats">
+  <div class="wrap">
+    <div class="stat rv"><b><span class="count" data-to="12">0</span> <i>anos</i></b><span>de SS Telemática no mercado</span></div>
+    <div class="stat rv"><b><span class="count" data-to="60">0</span> <i>países</i></b><span>em que o grupo Modaxo atua</span></div>
+    <div class="stat rv"><b><span class="count" data-to="250">0</span><i>+</i></b><span>empresas no grupo, referência global em mobilidade</span></div>
+    <div class="stat rv"><b>+<span class="count" data-to="100">0</span> <i>dados</i></b><span>lidos direto da rede CAN do veículo</span></div>
+  </div>
+</div>
+
+<!-- ============ SEGMENTOS ============ -->
+<section id="segmentos">
+  <div class="wrap">
+    <div class="center sg2-head rv">
+      <span class="kicker">Segmentos</span>
+      <h2 class="sg2-title">Uma plataforma,<br><b>três operações</b></h2>
+      <p class="sg2-sub">Do ônibus que cruza a cidade ao caminhão que cruza o país, a mesma telemetria lida direto do veículo.</p>
+    </div>
+    <div class="sg2-fan rv" id="sgFan">
+      <article class="sg2-card" data-pos="l" tabindex="0" aria-label="Transporte de carga">
+        <img src="img/seg-carga.jpg" alt="Caminhão com carreta identificada com a marca SS Telemática" style="object-position:60% 50%">
+        <div class="sg2-txt"><span class="sg2-n">02 · Carga</span><h3>Transporte de carga</h3></div>
+      </article>
+      <article class="sg2-card" data-pos="c" tabindex="0" aria-label="Transporte urbano">
+        <img src="img/seg-urbano.jpg" alt="Ônibus urbano com a marca SS Telemática" style="object-position:50% 50%">
+        <div class="sg2-txt"><span class="sg2-n">01 · Urbano</span><h3>Transporte urbano</h3></div>
+      </article>
+      <article class="sg2-card" data-pos="r" tabindex="0" aria-label="Fretamento">
+        <img src="img/seg-fretamento.jpg" alt="Ônibus rodoviário de fretamento ao entardecer" style="object-position:55% 50%">
+        <div class="sg2-txt"><span class="sg2-n">03 · Fretamento</span><h3>Fretamento</h3></div>
+      </article>
+    </div>
+    <div class="sg2-info" aria-live="polite">
+      <div class="sg2-panel">
+        <p>Do pátio à entrega: rota planejada com a GR, combustível cruzado com a telemetria, pneus e multas no mesmo painel.</p>
+        <div class="sg2-chips"><span>Roteirização e GR</span><span>Combustível</span><span>Pneus</span></div>
+      </div>
+      <div class="sg2-panel on">
+        <p>Cada linha sob controle: condução por motorista, consumo, jornada e Euro 6, com a cidade inteira na tela da operação.</p>
+        <div class="sg2-chips"><span>Condução</span><span>Jornada</span><span>Euro 6 · DPF</span></div>
+      </div>
+      <div class="sg2-panel">
+        <p>Viagens com rota aprovada, pausas da Lei do Motorista respeitadas e videotelemetria cuidando de quem está a bordo.</p>
+        <div class="sg2-chips"><span>Rota</span><span>Lei do Motorista</span><span>Videotelemetria</span></div>
+      </div>
+    </div>
+    <div class="sg2-tabs rv" role="tablist" aria-label="Escolher segmento">
+      <button type="button" data-go="0">Carga</button>
+      <button type="button" data-go="1" class="on">Urbano</button>
+      <button type="button" data-go="2">Fretamento</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTADOS ============ -->
+<section class="dark dark-neural" id="resultados">
+  <div class="wrap">
+    <div class="res-top">
+      <div class="rv">
+        <span class="kicker">Prova de resultado</span>
+        <div class="big-money">R$ 1,04M<small>de economia estimada por ano</small></div>
+        <p class="lead" style="margin:26px 0 0">Estimativa a partir de estudo do Instituto de Transporte e Logística (ITL) com 12 empresas, 66% delas com frota de 11 a 50 veículos.</p>
+      </div>
+      <div class="res-pulse rv">
+        <canvas id="pulse" role="img" aria-label="Gráfico animado: o custo de combustível cai até 8% e as partículas formam as barras dos indicadores medidos no estudo ITL"></canvas>
+      </div>
+    </div>
+    <div class="res-grid">
+      <div class="res rv" style="--w:66%"><b>−66%</b><h4>Acidentes com danos materiais</h4><span>de 6 para 2 por mês</span><div class="bar"><i></i></div></div>
+      <div class="res rv" style="--w:100%"><b>−100%</b><h4>Acidentes com vítimas</h4><span>de 2 para 0 por mês</span><div class="bar"><i></i></div></div>
+      <div class="res rv" style="--w:50%"><b>−50%</b><h4>Frenagens bruscas</h4><span>de 126 para 63 por mês</span><div class="bar"><i></i></div></div>
+      <div class="res rv" style="--w:84%"><b>−84%</b><h4>Excessos de velocidade</h4><span>de 331 para 53 por mês</span><div class="bar"><i></i></div></div>
+      <div class="res rv" style="--w:69%"><b>−69%</b><h4>Motoristas reincidentes</h4><span>de 16 para 5 por mês</span><div class="bar"><i></i></div></div>
+    </div>
+    <p class="fonte rv">Pesquisa: <a href="https://repositorio.itl.org.br/jspui/handle/123456789/566" target="_blank" rel="noopener">repositorio.itl.org.br</a></p>
+  </div>
+</section>
+
+<!-- ============ PLATAFORMA ============ -->
+<section id="plataforma">
+  <div class="wrap">
+    <div class="split">
+      <div class="rv">
+        <span class="kicker">A plataforma</span>
+        <h2 class="h2">Uma plataforma,<br><b>toda a operação</b></h2>
+        <p class="lead">Do rastreamento ao painel gerencial: tudo integrado, no navegador e no celular.</p>
+        <ul class="check-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Integra todas as soluções</b> — telemetria, vídeo, manutenção e multas em um só lugar.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Rastreamento, cercas e histórico</b> de cada veículo.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Ranking de motoristas</b> com nota de condução.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Dashboards e relatórios</b> para análise estratégica em tempo real.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span><b>Urbano e fretamento</b>, com linhas, rotas e configuração dos equipamentos.</span></li>
+        </ul>
+      </div>
+      <div class="rv"><div class="img-frame"><img src="img/plataforma.webp" alt="Telas da plataforma SS"></div></div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:56px">
+      <div class="card pc rv"><div class="pc-img"><img src="img/pc-cco.jpg" alt="Central de operações com o Painel CCO nas telas" loading="lazy" style="object-position:50% 50%"></div><div class="pc-body"><span class="num">01</span><h3>Painel CCO</h3><p>A operação inteira em uma tela, com os veículos no mapa por situação e alertas críticos em tempo real.</p></div></div>
+      <div class="card pc rv"><div class="pc-img"><img src="img/pc-sinotico.jpg" alt="Ônibus urbano identificado com a marca SS Telemática" loading="lazy" style="object-position:50% 50%"></div><div class="pc-body"><span class="num">02</span><h3>Sinótico urbano</h3><p>A linha desenhada, com a posição de cada veículo na ida e na volta — e quem saiu do itinerário.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REDE CAN ============ -->
+<section class="sec-canvas" id="can">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap;margin-bottom:44px">
+      <div class="rv">
+        <span class="kicker">O que lemos do veículo</span>
+        <h2 class="h2">Direto da rede CAN<br><b>do veículo</b></h2>
+        <p class="lead">A rede CAN é o “cabo de dados” que liga os computadores do veículo. É dela que saem as informações do motor — sem estimativa, sem digitação.</p>
+      </div>
+      <div class="rv" style="text-align:right"><span class="can-badge">+<span class="count" data-to="100">0</span></span><br><span style="color:var(--muted);font-size:14px">informações lidas do veículo —<br>abaixo, as 24 principais em quatro grupos</span></div>
+    </div>
+    <div class="grid cols-4">
+      <div class="can-group rv">
+        <h4><span class="dot" style="background:var(--navy)"></span>Motor</h4>
+        <ul><li>RPM</li><li>Torque</li><li>Carga do motor</li><li>Pressão do turbo</li><li>Horímetro</li><li>Códigos DTC</li></ul>
+      </div>
+      <div class="can-group rv">
+        <h4><span class="dot"></span>Condução</h4>
+        <ul><li>Velocidade</li><li>Marcha</li><li>Modo de câmbio</li><li>Posição do acelerador</li><li>Pedal do freio</li><li>Pedal da embreagem</li></ul>
+      </div>
+      <div class="can-group rv">
+        <h4><span class="dot" style="background:var(--blue)"></span>Fluidos</h4>
+        <ul><li>Nível do tanque</li><li>Faixa de consumo</li><li>Arla</li><li>Pressão de óleo</li><li>Nível de óleo</li><li>Líquido de arrefecimento</li></ul>
+      </div>
+      <div class="can-group rv">
+        <h4><span class="dot" style="background:var(--sky-soft)"></span>Veículo</h4>
+        <ul><li>Pressão pneumática</li><li>Freio de estacionamento</li><li>Acionamento dos faróis</li><li>Limpador</li><li>Altitude</li><li>Sensor de produção</li></ul>
+      </div>
+    </div>
+
+    <div class="center" style="margin:72px 0 40px">
+      <span class="kicker">Eventos</span>
+      <h2 class="h2">O dado vira alerta<br><b>em três frentes</b></h2>
+    </div>
+    <div class="frentes-open">
+      <div class="fo rv">
+        <b><span id="cnt-m" class="count" data-to="38">0</span> <i>manutenção</i></b>
+        <span class="fo-desc">alertas hoje — o veículo avisa antes de quebrar</span>
+        <span class="fo-ev">Tensão da bateria · Sinal D+ · Temperatura de arrefecimento · Óleo do motor · Sistema pneumático · Ar de admissão</span>
+        <span class="fo-tip">
+          <span class="fo-tip-head"><i></i><b>Alerta · Manutenção</b><span>há 2 min</span></span>
+          <span class="fo-tip-veic">Caminhão MZK-4D21 · Frota 118</span>
+          <span class="fo-tip-txt">Tensão da bateria em 23,4 V — abaixo do mínimo de 24 V. Manutenção notificada antes da falha.</span>
+        </span>
+      </div>
+      <div class="fo rv">
+        <b><span id="cnt-c" class="count" data-to="117">0</span> <i>consumo</i></b>
+        <span class="fo-desc">alertas hoje — o desperdício aparece no evento</span>
+        <span class="fo-ev">Nível do Arla · Nível do combustível · Faixas de condução · Uso indevido do acelerador · Marcha lenta excessiva · Inércia e eco-roll</span>
+        <span class="fo-tip">
+          <span class="fo-tip-head"><i></i><b>Alerta · Consumo</b><span>há 9 min</span></span>
+          <span class="fo-tip-veic">Carreta RTS-7B55 · Rota 402</span>
+          <span class="fo-tip-txt">Marcha lenta excessiva: 18 min com o motor ligado e veículo parado. Evento registrado no perfil do motorista.</span>
+        </span>
+      </div>
+      <div class="fo rv">
+        <b><span id="cnt-s" class="count" data-to="74">0</span> <i>segurança</i></b>
+        <span class="fo-desc">alertas hoje — o risco é avisado na hora</span>
+        <span class="fo-ev">Excesso de velocidade · Curva brusca · Aceleração brusca · Frenagem brusca · Banguela · Faixa vermelha · Excesso de rotação</span>
+        <span class="fo-tip">
+          <span class="fo-tip-head"><i></i><b>Alerta · Segurança</b><span>agora</span></span>
+          <span class="fo-tip-veic">Ônibus QNF-2C19 · Linha 85</span>
+          <span class="fo-tip-txt">Excesso de velocidade: 94 km/h em trecho de 80 km/h. Gestor avisado em tempo real e motorista orientado.</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="center" style="margin:72px 0 40px">
+      <span class="kicker">Inteligências embarcadas</span>
+      <h2 class="h2">A análise começa<br><b>dentro do veículo</b></h2>
+      <p class="lead">Nosso algoritmo processa os dados lidos da rede do veículo e os transforma em análises — ainda a bordo.</p>
+    </div>
+    <div class="hl">
+      <div class="rv"><span class="num">01</span><h3>Controle da faixa de condução</h3></div>
+      <div class="rv"><span class="num">02</span><h3>Estatísticas de viagem</h3></div>
+      <div class="rv"><span class="num">03</span><h3>Identificação do condutor</h3></div>
+      <div class="rv"><span class="num">04</span><h3>Controle de excessos e atuação tardia</h3></div>
+      <div class="rv"><span class="num">05</span><h3>Instrutor virtual</h3></div>
+      <div class="rv"><span class="num">06</span><h3>Combustível</h3></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MÓDULOS ============ -->
+<section id="modulos">
+  <div class="mx-wrap">
+    <div class="mx-head rv">
+      <span class="kicker">Módulos</span>
+      <span class="mx-mono">12 módulos · uma plataforma</span>
+    </div>
+    <div class="mx-stage">
+      <h2 class="mx-big">Tudo em um lugar só</h2>
+      <div class="mx-grid">
+        <div class="mx up rv" style="--i:0" tabindex="0">
+          <img src="img/mod-motoristas.jpg" alt="" loading="lazy" style="object-position:58% 50%">
+          <div class="mx-txt"><span class="mx-n">01</span><h3>Motoristas</h3>
+            <div class="mx-desc"><div><p>Nota e ranking de condução, vencimento da CNH e do exame toxicológico, tudo em um só lugar.</p></div></div></div>
+        </div>
+        <div class="mx up rv" style="--i:1" tabindex="0">
+          <img src="img/mod-premiacao.jpg" alt="" loading="lazy" style="object-position:30% 50%">
+          <div class="mx-txt"><span class="mx-n">02</span><h3>Premiação de motoristas</h3>
+            <div class="mx-desc"><div><p>Quem dirige melhor ganha mais: nota padronizada por rota, ranking, pódio e extrato por ciclo.</p></div></div></div>
+        </div>
+        <div class="mx up rv" style="--i:2" tabindex="0">
+          <img src="img/mod-jornada.jpg" alt="" loading="lazy" style="object-position:66% 50%">
+          <div class="mx-txt"><span class="mx-n">03</span><h3>Jornada e ponto</h3>
+            <div class="mx-desc"><div><p>Escala e Lei do Motorista conferidas dia a dia, com ponto digital por reconhecimento facial.</p></div></div></div>
+        </div>
+        <div class="mx up rv" style="--i:3" tabindex="0">
+          <img src="img/mod-multas.jpg" alt="" loading="lazy" style="object-position:40% 50%">
+          <div class="mx-txt"><span class="mx-n">04</span><h3>Multas</h3>
+            <div class="mx-desc"><div><p>Do aviso ao recurso: infrações do país todo, condutor identificado pela telemetria e pagamento por Pix.</p></div></div></div>
+        </div>
+        <div class="mx up rv" style="--i:4" tabindex="0">
+          <img src="img/mod-combustivel.jpg" alt="" loading="lazy" style="object-position:86% 50%">
+          <div class="mx-txt"><span class="mx-n">05</span><h3>Gestão de combustível</h3>
+            <div class="mx-desc"><div><p>Cada abastecimento cruzado com a telemetria: furto, bomba oscilando, odômetro errado e custo por km.</p></div></div></div>
+        </div>
+        <div class="mx up rv" style="--i:5" tabindex="0">
+          <img src="img/mod-manutencao.jpg" alt="" loading="lazy" style="object-position:20% 50%">
+          <div class="mx-txt"><span class="mx-n">06</span><h3>Painel de manutenção</h3>
+            <div class="mx-desc"><div><p>Saiba antes de quebrar: cada veículo em uma etapa, de preditiva a liberado, com prazo e custo previsto.</p></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:6" tabindex="0">
+          <img src="img/mod-dtc.jpg" alt="" loading="lazy" style="object-position:28% 50%">
+          <div class="mx-txt"><span class="mx-n">07</span><h3>Diagnóstico preditivo (DTC)</h3>
+            <div class="mx-desc"><div><p>+140 mil códigos de falha lidos direto das ECUs. O padrão que se repete vira recomendação.</p><span class="mx-tag">Exclusividade SS</span></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:7" tabindex="0">
+          <img src="img/mod-pneus.jpg" alt="" loading="lazy" style="object-position:60% 50%">
+          <div class="mx-txt"><span class="mx-n">08</span><h3>Módulo de pneus</h3>
+            <div class="mx-desc"><div><p>A vida de cada pneu, sem sensor: montagem, rodagem, ocorrências e recapagem, com o km do veículo.</p></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:8" tabindex="0">
+          <img src="img/mod-dpf.jpg" alt="" loading="lazy" style="object-position:12% 50%">
+          <div class="mx-txt"><span class="mx-n">09</span><h3>Regeneração do filtro (DPF)</h3>
+            <div class="mx-desc"><div><p>Regenerar na hora certa evita a troca de um filtro de R$ 45 mil.</p><span class="mx-tag">Euro 6</span></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:9" tabindex="0">
+          <img src="img/mod-rota.jpg" alt="" loading="lazy" style="object-position:26% 50%">
+          <div class="mx-txt"><span class="mx-n">10</span><h3>Roteirização</h3>
+            <div class="mx-desc"><div><p>A rota certa antes da partida: pausas da lei, custo da viagem, áreas de risco e relatório para a GR.</p></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:10" tabindex="0">
+          <img src="img/mod-dash.jpg" alt="" loading="lazy" style="object-position:38% 50%">
+          <div class="mx-txt"><span class="mx-n">11</span><h3>Dashboards</h3>
+            <div class="mx-desc"><div><p>Frota, condução e eventos por dia e hora consolidados, com os melhores insights para a sua análise.</p></div></div></div>
+        </div>
+        <div class="mx rv" style="--i:11" tabindex="0">
+          <img src="img/mod-esg.jpg" alt="" loading="lazy" style="object-position:50% 50%">
+          <div class="mx-txt"><span class="mx-n">12</span><h3>Selo verde · ESG</h3>
+            <div class="mx-desc"><div><p>Quanto CO₂ a frota emite e deixa de emitir quando a condução melhora. Medido, não autodeclarado.</p></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mx-foot rv">
+      <p>Tudo o que a operação precisa, em um lugar só: do motorista ao pneu, da multa ao filtro DPF. Cada módulo conversa com a telemetria, sem planilha e sem retrabalho.</p>
+      <span class="mx-mono"><span class="mx-hover">Passe o mouse sobre cada módulo</span><span class="mx-tap">Toque em um módulo para ver os detalhes</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESTAQUE: REGENERAÇÃO DPF ============ -->
+<section class="dark" id="dpf">
+  <div class="wrap">
+    <div class="split">
+      <div class="rv">
+        <span class="kicker">Destaque · Frota Euro 6</span>
+        <h2 class="h2">Regeneração<br><b>do filtro DPF</b></h2>
+        <p class="lead">O DPF retém a fuligem do diesel. Sem regenerar na hora certa, ele satura — e a conta chega de uma vez.</p>
+        <div class="big-money" style="margin-top:30px">R$ 45 mil<small>é o preço de um filtro DPF trocado por falta de regeneração — por veículo</small></div>
+        <div class="tipos">
+          <div class="tipo"><b>Passiva</b><span>acontece sozinha, quando o escapamento atinge a temperatura ideal em viagem</span></div>
+          <div class="tipo"><b>Ativa</b><span>o veículo injeta diesel para elevar a temperatura e queimar a fuligem</span></div>
+          <div class="tipo"><b>Forçada</b><span>feita com o veículo parado, pela manutenção, quando a saturação já está alta</span></div>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="img-frame" style="border-color:rgba(255,255,255,.2)"><img src="img/euro6.webp" alt="Veículo Euro 6 com filtro DPF monitorado"></div>
+        <div class="steps steps-dark" style="margin-top:30px">
+          <div class="step"><b>1</b><div><strong>A telemetria lê a saturação do filtro</strong>o nível de fuligem, direto da rede CAN do veículo</div></div>
+          <div class="step"><b>2</b><div><strong>O sistema acompanha os ciclos</strong>e identifica regenerações interrompidas no meio</div></div>
+          <div class="step"><b>3</b><div><strong>Avisa quem precisa regenerar agora</strong>antes de a saturação virar parada de oficina</div></div>
+          <div class="step"><b>4</b><div><strong>O filtro dura o que deveria durar</strong>sem troca antecipada e sem veículo parado</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ IA ============ -->
+<section class="sec-canvas" id="ia">
+  <div class="wrap">
+    <div class="ia-hero">
+      <div class="rv">
+        <span class="kicker">Inteligência artificial</span>
+        <h2 class="h2">A IA diz<br><b>o que fazer</b></h2>
+        <p class="lead"><strong>Ops Advisor:</strong> uma lista diária de motoristas e veículos que exigem atenção, por risco e impacto.</p>
+        <div class="steps">
+          <div class="step"><b>1</b><div><strong>Prioriza</strong>Quem exige atenção hoje, por risco e impacto.</div></div>
+          <div class="step"><b>2</b><div><strong>Explica</strong>Cada item traz o motivo, o risco e o impacto estimado.</div></div>
+          <div class="step"><b>3</b><div><strong>Recomenda</strong>Sugere a ação. A decisão final continua com o gestor.</div></div>
+        </div>
+      </div>
+      <div class="rv sinais">
+        <svg id="sinais" viewBox="0 0 720 620" role="img" aria-label="Simulação: sinais de velocidade e rotação, lidos da rede CAN e do GPS, combinados pela IA em três ações prioritárias">
+          <defs>
+            <pattern id="sg-grid" width="107" height="107" patternUnits="userSpaceOnUse" x="-14" y="-18"><path d="M107 0H0V107" fill="none" stroke="#edf1f6" stroke-width="1"/></pattern>
+            <radialGradient id="sg-glow" cx="352" cy="318" r="270" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#d9eefa" stop-opacity=".95"/>
+              <stop offset=".55" stop-color="#e9f5fc" stop-opacity=".6"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="sg-core" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2651a6"/><stop offset="1" stop-color="#152a52"/>
+            </linearGradient>
+            <radialGradient id="sg-core-glow" cx="352" cy="318" r="110" gradientUnits="userSpaceOnUse">
+              <stop offset=".45" stop-color="#32a9d9" stop-opacity=".28"/><stop offset="1" stop-color="#32a9d9" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="720" height="620" fill="#fff"/>
+          <rect width="720" height="620" fill="url(#sg-grid)"/>
+          <circle class="sg-glow" cx="352" cy="318" r="270" fill="url(#sg-glow)"/>
+
+          <circle class="sg-spin" cx="352" cy="318" r="258" fill="none" stroke="#bcd7e2" stroke-width="2" stroke-dasharray="0.1 8" stroke-linecap="round"/>
+          <circle cx="352" cy="318" r="200" fill="none" stroke="#d6dfeb" stroke-width="1.6"/>
+          <circle class="sg-spin sg-rev" cx="352" cy="318" r="138" fill="none" stroke="#b5d9de" stroke-width="2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+
+          <path id="sg-path" d="M145 392C185 370 200 330 245 322C290 314 295 345 310 370C325 395 340 400 360 400C385 400 395 370 405 330C415 290 430 268 470 268C510 268 520 282 560 278" fill="none" stroke="#cdd8ea" stroke-width="2"/>
+          <path id="sg-hl" d="M145 392C185 370 200 330 245 322C290 314 295 345 310 370C325 395 340 400 360 400C385 400 395 370 405 330C415 290 430 268 470 268C510 268 520 282 560 278" fill="none" stroke="#1aa6db" stroke-width="3.6" stroke-linecap="round"/>
+
+          <circle class="sg-core-glow" cx="352" cy="318" r="110" fill="url(#sg-core-glow)"/>
+          <circle class="sg-orbit" cx="352" cy="318" r="72" fill="none" stroke="#32a9d9" stroke-width="1.6" stroke-dasharray="70 382" stroke-linecap="round"/>
+          <circle class="sg-orbit sg-orbit2" cx="352" cy="318" r="72" fill="none" stroke="#7fbf50" stroke-width="1.6" stroke-dasharray="18 434" stroke-linecap="round"/>
+          <circle cx="352" cy="318" r="72" fill="none" stroke="#dbe5f1" stroke-width="1" opacity=".9"/>
+          <circle cx="352" cy="318" r="60" fill="url(#sg-core)"/>
+          <text x="352" y="299" text-anchor="middle" class="sg-mono" font-size="9.5" letter-spacing="2.6" fill="#7cc9ea">SS / IA</text>
+          <text id="sg-acoes" x="352" y="342" text-anchor="middle" class="sg-num" font-size="42" fill="#fff">03</text>
+          <text x="352" y="358" text-anchor="middle" class="sg-mono" font-size="7.2" letter-spacing="1.1" fill="#b9cbe6">AÇÕES PRIORITÁRIAS</text>
+
+          <g class="sg-node" data-at="0" transform="translate(145 392)">
+            <circle class="sg-ping" r="11" fill="none" stroke="#1aa6db" stroke-width="1.6"/>
+            <circle r="11" fill="#fff" stroke="#1aa6db" stroke-width="1.6"/><circle r="4" fill="#2651a6"/>
+          </g>
+          <g class="sg-node" data-at="0.6" transform="translate(360 400)">
+            <circle class="sg-ping" r="11" fill="none" stroke="#1aa6db" stroke-width="1.6"/>
+            <circle r="11" fill="#fff" stroke="#1aa6db" stroke-width="1.6"/><circle r="4" fill="#2651a6"/>
+          </g>
+          <g class="sg-node sg-end" data-at="1" transform="translate(560 278)">
+            <circle class="sg-ping" r="11" fill="none" stroke="#7fbf50" stroke-width="1.6"/>
+            <circle r="11" fill="#fff" stroke="#7fbf50" stroke-width="1.6"/><circle r="4" fill="#7fbf50"/>
+          </g>
+
+          <circle class="sg-halo" cx="112" cy="54" r="11" fill="#7fbf50" opacity=".18"/>
+          <circle cx="112" cy="54" r="5" fill="#7fbf50"/>
+          <text x="133" y="59" class="sg-mono" font-size="13.5" letter-spacing="1.6" fill="#27324a">SINAIS EM CONTEXTO</text>
+
+          <line x1="40" y1="185" x2="176" y2="185" stroke="#2651a6" stroke-width="1"/>
+          <text x="40" y="212" class="sg-mono" font-size="11" letter-spacing="2" fill="#5b6579">VELOCIDADE</text>
+          <text x="38" y="264" class="sg-num" font-size="40" fill="#101828"><tspan id="sg-vel">72</tspan><tspan class="sg-mono" font-size="12.5" fill="#5b6579" dx="8">km/h</tspan></text>
+
+          <line x1="525" y1="366" x2="661" y2="366" stroke="#2651a6" stroke-width="1"/>
+          <text x="525" y="393" class="sg-mono" font-size="11" letter-spacing="2" fill="#5b6579">ROTAÇÃO</text>
+          <text x="523" y="445" class="sg-num" font-size="40" fill="#101828"><tspan id="sg-rpm">1.480</tspan><tspan class="sg-mono" font-size="12.5" fill="#5b6579" dx="8">rpm</tspan></text>
+
+          <text x="352" y="590" text-anchor="middle" class="sg-mono" font-size="12.5" letter-spacing="2" fill="#5b6579">CAN + GPS + IA · SIMULAÇÃO VISUAL</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card pc rv"><div class="pc-img"><img src="img/pc-copilot.jpg" alt="Motorista recebendo orientações do Copilot no painel do ônibus" loading="lazy" style="object-position:40% 50%"></div><div class="pc-body"><span class="num">01</span><h3>Copilot Motorista</h3><p>Analisa cada viagem e mostra ao motorista, no app SS Minhas Viagens, os acertos, os pontos de melhoria e as orientações para a próxima condução.</p></div></div>
+      <div class="card pc rv"><div class="pc-img"><img src="img/pc-copilot-usuario.jpg" alt="Dashboards da plataforma SS no notebook e no tablet" loading="lazy" style="object-position:50% 50%"></div><div class="pc-body"><span class="num">02</span><h3>Copilot Usuário</h3><p>Pergunte à plataforma em linguagem simples: “resuma a operação do último mês”, “qual o custo de manutenção em aberto?”. A resposta sai dos dados do próprio sistema.</p></div></div>
+      <div class="card pc rv"><div class="pc-img"><img src="img/pc-checklist.jpg" alt="Inspeção pelo celular com a IA apontando avaria e desgaste do pneu" loading="lazy" style="object-position:50% 50%"></div><div class="pc-body"><span class="num">03</span><h3>Checklist digital, com IA na vistoria</h3><p>Fotos na inspeção, QR Code, medições e checklist personalizável. A IA identifica avarias na carroceria e avalia o desgaste dos pneus pela foto.</p></div></div>
+    </div>
+    <div class="card selma-card rv" style="margin-top:20px">
+      <img src="img/selma.webp" alt="Selma, a copiloto SS">
+      <div><span class="num">04 · Suporte com IA</span><h3>A Selma está pronta para ajudar</h3><p>Tire dúvidas na hora, consulte as perguntas frequentes ou abra um chamado para o time SS, sem sair da tela.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEOTELEMETRIA ============ -->
+<section class="dark video-dark" id="video">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:56px">
+      <div class="rv">
+        <span class="kicker">Videotelemetria</span>
+        <h2 class="h2">Câmeras que<br><b>previnem acidentes</b></h2>
+        <p class="lead">Um só equipamento olha para a via e para o motorista — e o vídeo de cada evento chega à plataforma.</p>
+        <div class="pill-row">
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Playback de até 7 dias, sem retirar o cartão SD</span>
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Mais de 90% de assertividade nos alertas</span>
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Integrado ao Painel CCO</span>
+        </div>
+      </div>
+      <div class="rv"><div class="img-frame" style="border-color:rgba(255,255,255,.2)"><img src="img/videotelemetria.webp" alt="Videotelemetria SS"></div></div>
+    </div>
+
+    <div class="hl">
+      <div class="rv"><span class="num">01</span><h3>Olho no motorista · DMS</h3><p>Sonolência, desvio de olhar, celular, cigarro, cinto e obstrução da câmera. Funciona com pouca luz.</p></div>
+      <div class="rv"><span class="num">02</span><h3>Olho na via · ADAS</h3><p>Risco de colisão frontal, aproximação perigosa, saída de faixa e distância insegura do veículo à frente.</p></div>
+      <div class="rv"><span class="num">03</span><h3>Na hora e depois</h3><p>Na hora: alerta sonoro para o motorista. Depois: o vídeo do evento chega ao gestor, que age antes da reincidência.</p></div>
+    </div>
+    <div class="hl hl-4">
+      <div class="rv"><span class="num">04</span><h3>Tempo real</h3><p>Eventos no mapa, com condutor, tipo e o vídeo do alerta.</p></div>
+      <div class="rv"><span class="num">05</span><h3>Ao vivo</h3><p>Câmeras do veículo sob demanda, para verificar eventos críticos.</p></div>
+      <div class="rv"><span class="num">06</span><h3>Evidências</h3><p>Consulta e download por período ou tipo de evento, para auditoria.</p></div>
+      <div class="rv"><span class="num">07</span><h3>Relatórios</h3><p>Eventos por condutor e por tipo, histórico por veículo e ranking.</p></div>
+    </div>
+
+    <!-- Destaque: contagem de passageiros por IA -->
+    <div class="split" style="margin-top:84px">
+      <div class="rv">
+        <div class="img-frame contagem-frame" style="border-color:rgba(255,255,255,.2)">
+          <img src="img/contagem.jpg" alt="Visão computacional reconhecendo e contando os passageiros dentro do ônibus">
+          <div class="contagem-chip"><span class="dot"></span>IA embarcada · contando em tempo real</div>
+        </div>
+      </div>
+      <div class="rv">
+        <span class="kicker">Destaque · Visão computacional</span>
+        <h2 class="h2">Contagem de passageiros<br><b>por IA</b></h2>
+        <p class="lead">A câmera reconhece e conta cada pessoa que sobe e que desce — sem catraca e sem sensor extra. O embarque vira dado, viagem a viagem.</p>
+        <div class="cont-stats">
+          <div class="cont-stat"><b>Superlotação</b><span>alerta quando a lotação passa do limite da linha</span></div>
+          <div class="cont-stat"><b>Horários de pico</b><span>a demanda real por linha, trecho e horário</span></div>
+          <div class="cont-stat"><b>Passageiros × pagantes</b><span>embarcados comparados com a catraca, viagem a viagem</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="familia rv">
+    <img src="img/filho-abraco.jpg" alt="Filho correndo para abraçar o pai motorista na chegada em casa">
+    <div class="ov"><div class="ov-in">
+      <span class="kicker">Segurança</span>
+      <h3>Cada alerta existe<br>por causa deste abraço</h3>
+      <p>A videotelemetria percebe sono, distração e risco de colisão a tempo de evitar o pior, para que o motorista volte inteiro para quem espera por ele.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ APLICATIVO ============ -->
+<section id="app">
+  <div class="wrap">
+    <div class="split">
+      <div class="rv">
+        <span class="kicker">Aplicativo</span>
+        <h2 class="h2">Um aplicativo,<br><b>três níveis de acesso</b></h2>
+        <p class="lead">A frota na palma da mão: última posição, histórico de viagens, velocidade e vídeos.</p>
+        <div class="steps" style="margin-top:26px">
+          <div class="step"><b>C</b><div><strong>Condutor</strong>Entra com CNH e senha. Vê sua localização, seus eventos das últimas 24 horas e sua condução.</div></div>
+          <div class="step"><b>I</b><div><strong>Instrutor ou supervisor</strong>Acompanha a equipe: localização em tempo real e eventos de cada condutor.</div></div>
+          <div class="step"><b>G</b><div><strong>Gestor</strong>Navega por garagens, instrutores e condutores e acompanha toda a operação.</div></div>
+        </div>
+      </div>
+      <div class="rv"><div class="img-frame"><img src="img/app-feedback.jpg" alt="Motorista mostrando a tela de feedback da viagem no aplicativo SS, ao lado do caminhão"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLANOS ============ -->
+<section class="sec-canvas" id="planos">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:48px">
+      <span class="kicker">Os três planos</span>
+      <h2 class="h2">Um caminho <br><b>de evolução</b></h2>
+      <p class="lead">Comece pelo essencial e evolua no seu ritmo — sem trocar de fornecedor no meio do caminho.</p>
+    </div>
+    <div class="grid cols-3">
+      <div class="card plano rv">
+        <span class="num">PLANO 1</span>
+        <h3>Rastreamento Básico</h3>
+        <p class="sub">Para saber onde a frota está</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Localização</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Identificação de motorista</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Aplicativo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Cercas e rotograma</li>
+        </ul>
+        <a href="https://wa.me/5531984033906?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20SS%20Telem%C3%A1tica%20e%20gostaria%20de%20falar%20com%20um%20especialista." target="_blank" rel="noopener" class="btn btn-ghost">Falar com um especialista</a>
+      </div>
+      <div class="card plano rv">
+        <span class="num">PLANO 2</span>
+        <h3>Telemetria Start</h3>
+        <p class="sub">8 dados do veículo e os controles do dia a dia</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>8 dados do veículo (rede CAN): velocidade, RPM, acelerador, embreagem, odômetro, Arla, marcha e pressão do turbo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Consumo estimado</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Controle de faixas de condução</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Aceleração e freada</li>
+        </ul>
+        <a href="https://wa.me/5531984033906?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20SS%20Telem%C3%A1tica%20e%20gostaria%20de%20falar%20com%20um%20especialista." target="_blank" rel="noopener" class="btn btn-ghost">Falar com um especialista</a>
+      </div>
+      <div class="card plano destaque rv">
+        <span class="num">PLANO 3</span>
+        <h3>Telemetria Performance</h3>
+        <p class="sub">Tudo da Start, mais sete recursos</p>
+        <span class="herda">✓ Tudo do plano Telemetria Start</span>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>CCO — centro de controle ao vivo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sinótico urbano em tempo real</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Diagnóstico do motor (DTC)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Regeneração Euro 6 (DPF)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Pneumática</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Manutenção preventiva</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ops Advisor + Copilot Motorista</li>
+        </ul>
+        <a href="https://wa.me/5531984033906?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20SS%20Telem%C3%A1tica%20e%20gostaria%20de%20falar%20com%20um%20especialista." target="_blank" rel="noopener" class="btn btn-green">Falar com um especialista</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MÓDULOS ADICIONAIS ============ -->
+<section class="sec-canvas" id="adicionais">
+  <div class="wrap">
+    <div class="center" style="margin:0 0 28px">
+      <span class="kicker">Módulos adicionais</span><h3 class="pk-title">Monte do tamanho <b>da sua operação</b></h3>
+    </div>
+    <div class="hl">
+      <div class="rv"><span class="num">01</span><h3>Urbano</h3><p>Linhas, programação de viagens e sinótico em tempo real.</p></div>
+      <div class="rv"><span class="num">02</span><h3>Fretamento</h3><p>Viagens do dia, passageiros por cartão, assentos, turnos e centros de custo.</p></div>
+      <div class="rv"><span class="num">03</span><h3>Multas</h3><p>Infrações consultadas e acompanhadas em um só quadro.</p></div>
+      <div class="rv"><span class="num">04</span><h3>Pneus</h3><p>Vida útil, recapagens e histórico de cada pneu.</p></div>
+      <div class="rv"><span class="num">05</span><h3>Ops Advisor + Copilot Motorista</h3><p>A IA aponta a ação e orienta quem dirige.</p></div>
+      <div class="rv"><span class="num">06</span><h3>Copilot Usuário</h3><p>Pergunte à plataforma em linguagem simples.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVIÇOS ============ -->
+<section id="servicos">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:48px">
+      <span class="kicker">Serviços</span>
+      <h2 class="h2">Ao seu lado<br><b>até o resultado</b></h2>
+      <p class="lead">A tecnologia é metade da entrega. A outra metade é gente acompanhando o seu indicador.</p>
+    </div>
+    <div class="tl">
+      <div class="rv"><span class="num">01</span><h3>Implantação</h3><p>Instalação, configuração e manutenção dos equipamentos.</p></div>
+      <div class="rv"><span class="num">02</span><h3>Suporte</h3><p>Chamados por Zendesk e WhatsApp, e apoio a integrações.</p></div>
+      <div class="rv"><span class="num">03</span><h3>Treinamento</h3><p>Instrutores e motoristas, com foco em economia e segurança.</p></div>
+      <div class="rv"><span class="num">04</span><h3>Acompanhamento</h3><p>Metas, revisão periódica de indicadores e apresentação de resultados.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUEM SOMOS / CLIENTES ============ -->
+<section class="sec-canvas" id="quem-somos" style="padding-bottom:64px">
+  <div class="wrap">
+    <div class="split">
+      <div class="rv">
+        <span class="kicker">Quem somos</span>
+        <h2 class="h2">12 anos de estrada,<br><b>parte do grupo Modaxo</b></h2>
+        <p class="lead">A SS Telemática é brasileira e faz parte da Modaxo, grupo canadense presente em 60 países, com mais de 250 empresas — referência global em mobilidade.</p>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:26px">
+          <img src="img/modaxo.svg" alt="Modaxo" style="height:30px">
+          <span style="color:var(--muted);font-size:13.5px">Modaxo · Canadá &nbsp;•&nbsp; SS Telemática · Brasil</span>
+        </div>
+      </div>
+      <div class="rv"><img src="img/frota.webp" alt="Frota completa: ônibus, caminhões, vans e utilitários"></div>
+    </div>
+    <div class="center" style="margin-top:64px">
+      <h3 style="font-size:17px;color:var(--muted);font-weight:600">Quem já roda com a SS</h3>
+    </div>
+    <div class="marquee rv">
+      <div class="mq-track">
+        <div class="mq-set">
+          <img src="img/clientes/saritur.webp" alt="Saritur">
+          <img src="img/clientes/turin.webp" alt="Turin">
+          <img src="img/clientes/aperam.webp" alt="Aperam">
+          <img src="img/clientes/consorcio-fenix.webp" alt="Consórcio Fênix">
+          <img src="img/clientes/csc.webp" alt="CSC">
+          <img src="img/clientes/fertran.webp" alt="Fertran">
+          <img src="img/clientes/presidente.webp" alt="Presidente">
+          <img src="img/clientes/rouxinol.webp" alt="Rouxinol">
+          <img src="img/clientes/santa-edwiges.webp" alt="Santa Edwiges">
+        </div>
+        <div class="mq-set" aria-hidden="true">
+          <img src="img/clientes/saritur.webp" alt="">
+          <img src="img/clientes/turin.webp" alt="">
+          <img src="img/clientes/aperam.webp" alt="">
+          <img src="img/clientes/consorcio-fenix.webp" alt="">
+          <img src="img/clientes/csc.webp" alt="">
+          <img src="img/clientes/fertran.webp" alt="">
+          <img src="img/clientes/presidente.webp" alt="">
+          <img src="img/clientes/rouxinol.webp" alt="">
+          <img src="img/clientes/santa-edwiges.webp" alt="">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section id="contato" style="padding-top:64px">
+  <div class="wrap">
+    <div class="cta-fim rv">
+      <span class="kicker" style="color:#a7d987">Próximo passo</span>
+      <h2>Vamos conversar?</h2>
+      <p>Dois jeitos simples de começar — escolha o que faz mais sentido para a sua operação.</p>
+      <div class="cta-opcoes">
+        <div class="cta-op"><b>Piloto</b><span>Um grupo de veículos por um período definido, com uma meta combinada antes de começar.</span></div>
+        <div class="cta-op"><b>Diagnóstico da frota</b><span>Analisamos a sua operação e devolvemos um retrato claro de onde está o custo e o risco.</span></div>
+      </div>
+      <div class="cta-btns"><a href="mailto:sales@sstelematica.com.br" class="btn btn-green" style="font-size:16px;padding:15px 32px">Agendar uma conversa</a><a href="https://wa.me/5531984033906?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20SS%20Telem%C3%A1tica%20e%20gostaria%20de%20falar%20com%20um%20especialista." target="_blank" rel="noopener" class="btn btn-wa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.46 9.48-9.46a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.46-9.47 9.46zm8.06-17.52A11.32 11.32 0 0 0 12.04.64C5.76.64.65 5.75.65 12.03c0 2 .52 3.96 1.52 5.69L.55 23.64l6.05-1.59a11.37 11.37 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.34-8.07z"/></svg>Chamar no WhatsApp</a></div>
+      <div class="contato-row">
+        <a href="https://sstelematica.com.br" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>sstelematica.com.br</a>
+        <a href="mailto:sales@sstelematica.com.br"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>sales@sstelematica.com.br</a>
+        <a href="https://wa.me/5531984033906?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20SS%20Telem%C3%A1tica%20e%20gostaria%20de%20falar%20com%20um%20especialista." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.21-3.58.94.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.46 9.48-9.46a9.4 9.4 0 0 1 6.7 2.78 9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.46-9.47 9.46zm8.06-17.52A11.32 11.32 0 0 0 12.04.64C5.76.64.65 5.75.65 12.03c0 2 .52 3.96 1.52 5.69L.55 23.64l6.05-1.59a11.37 11.37 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.34-8.07z"/></svg>(31) 98403-3906</a>
+        <a href="tel:+553125681930"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>(31) 2568-1930</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap foot">
+    <a class="logo" href="#" style="font-size:16px">
+      <img src="img/ss-orb.png" alt="SS Telemática" style="width:28px;height:28px">
+      <b>Telemática</b>
+    </a>
+    <small>© 2026 SS Telemática. Telemetria e gestão de frotas.</small>
+    <span class="modaxo">parte do grupo <img src="img/modaxo.svg" alt="Modaxo"></span>
+  </div>
+</footer>
+
+<script>
+  // Menu mobile
+  document.getElementById('burger').addEventListener('click',()=>{
+    document.getElementById('nav').classList.toggle('nav-open');
+  });
+  document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>{
+    document.getElementById('nav').classList.remove('nav-open');
+  }));
+
+  // Barra de progresso de leitura
+  const prog=document.getElementById('prog');
+  addEventListener('scroll',()=>{
+    const h=document.documentElement;
+    prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+  },{passive:true});
+
+  // Reveal com stagger: delay cresce entre irmãos do mesmo bloco
+  const groups=new Map();
+  document.querySelectorAll('.rv').forEach(el=>{
+    const p=el.parentElement;
+    const i=groups.get(p)||0;
+    el.style.transitionDelay=(i*80)+'ms';
+    groups.set(p,i+1);
+  });
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('on');
+      e.target.querySelectorAll('.count').forEach(countUp);
+      if(e.target.classList.contains('count'))countUp(e.target);
+      io.unobserve(e.target);
+    }
+  }),{threshold:.12});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  // Contadores
+  function countUp(el){
+    if(el.dataset.done)return;
+    el.dataset.done=1;
+    const to=+el.dataset.to, dur=1400, t0=performance.now();
+    const tick=t=>{
+      const k=Math.min((t-t0)/dur,1);
+      el.textContent=Math.round(to*(1-Math.pow(1-k,3)));
+      if(k<1)requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Frentes ao vivo: os contadores de alertas sobem de tempos em tempos
+  (function(){
+    if(!document.getElementById('cnt-m'))return;
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const pick=s=>s[Math.random()*s.length|0];
+    (function loop(){
+      setTimeout(()=>{
+        const f=pick(Math.random()<.42?'ssc':'mcs');
+        const el=document.getElementById('cnt-'+f);
+        if(el.dataset.done){ // só depois que o count-up inicial terminou
+          el.textContent=+el.textContent+1;
+          const b=el.closest('b');
+          b.classList.add('bump');
+          setTimeout(()=>b.classList.remove('bump'),200);
+        }
+        loop();
+      },2600+Math.random()*3400);
+    })();
+  })();
+
+  // Hero em carrossel: imagens duram IMG_MS; vídeos duram o próprio tempo
+  (function(){
+    const slides=[...document.querySelectorAll('.hs-slide')];
+    const barsEl=document.getElementById('hsBars');
+    if(!slides.length||!barsEl)return;
+    const IMG_MS=6500;
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const bars=slides.map((s,i)=>{
+      const b=document.createElement('button');
+      b.className='hs-bar';
+      b.setAttribute('aria-label','Ir para o slide '+(i+1)+': '+s.dataset.label);
+      b.innerHTML='<span>'+String(i+1).padStart(2,'0')+' · '+s.dataset.label+'</span><i></i>';
+      b.onclick=()=>go(i);
+      barsEl.appendChild(b);
+      return b;
+    });
+    let cur=0,start=0,dur=IMG_MS,raf,timer;
+    function runImage(){
+      start=performance.now();dur=IMG_MS;
+      if(reduce)return;
+      raf=requestAnimationFrame(tick);
+      timer=setTimeout(()=>go((cur+1)%slides.length),IMG_MS);
+    }
+    slides.forEach((s,k)=>{
+      const v=s.querySelector('video');
+      if(!v)return;
+      v.addEventListener('timeupdate',()=>{
+        if(k===cur&&v.duration)bars[k].querySelector('i').style.setProperty('--p',v.currentTime/v.duration);
+      });
+      v.addEventListener('ended',()=>{if(k===cur)go((cur+1)%slides.length);});
+    });
+    function go(i){
+      const old=slides[cur].querySelector('video');
+      if(old)old.pause();
+      cur=i;
+      slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+      bars.forEach((b,k)=>{
+        b.classList.toggle('done',k<i);
+        b.classList.toggle('cur',k===i);
+        b.querySelector('i').style.setProperty('--p',0);
+      });
+      cancelAnimationFrame(raf);clearTimeout(timer);
+      const v=slides[i].querySelector('video');
+      if(v&&!reduce){
+        v.currentTime=0;
+        v.play().catch(runImage); // sem autoplay (ex.: modo economia): segue como imagem
+        return;
+      }
+      runImage();
+    }
+    function tick(t){
+      const p=Math.min(1,(t-start)/dur);
+      bars[cur].querySelector('i').style.setProperty('--p',p);
+      if(p<1)raf=requestAnimationFrame(tick);
+    }
+    go(0);
+  })();
+
+  // Sinais em contexto: o trecho azul percorre os sinais até virar ação
+  (function(){
+    const svg=document.getElementById('sinais');
+    if(!svg)return;
+    const hl=document.getElementById('sg-hl'),path=document.getElementById('sg-path');
+    const vel=document.getElementById('sg-vel'),rpm=document.getElementById('sg-rpm'),acoes=document.getElementById('sg-acoes');
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const L=path.getTotalLength(),SEG=95,CYCLE=4200,PAUSE=900;
+    hl.style.strokeDasharray=SEG+' '+(L+SEG);
+    // posição de cada nó ao longo da linha
+    const nodes=[...svg.querySelectorAll('.sg-node')].map(g=>{
+      const m=g.getAttribute('transform').match(/[\d.]+/g).map(Number);
+      let best=0,bd=1e9;
+      for(let s=0;s<=L;s+=2){const p=path.getPointAtLength(s);const d=(p.x-m[0])**2+(p.y-m[1])**2;if(d<bd){bd=d;best=s;}}
+      return {g,at:best,done:false};
+    });
+    const show=head=>{hl.style.strokeDashoffset=-(head-SEG);};
+    if(reduce){show(L*0.42);return;}
+
+    let v=72,r=1480,vis=false,raf,t0=null,lap=-1;
+    const fmt=n=>n.toLocaleString('pt-BR');
+    setInterval(()=>{
+      if(!vis)return;
+      v=Math.max(58,Math.min(86,v+Math.round((Math.random()-.5)*5)));
+      r=Math.max(1300,Math.min(1720,r+Math.round((Math.random()-.5)*70/10)*10));
+      vel.textContent=v;rpm.textContent=fmt(r);
+    },1100);
+
+    function hit(n){
+      n.g.classList.remove('hit');void n.g.getBBox();n.g.classList.add('hit');
+      if(n.g.classList.contains('sg-end')){
+        const box=svg.parentNode;
+        box.classList.remove('pulse');void box.offsetWidth;box.classList.add('pulse');
+        acoes.style.opacity=0;
+        setTimeout(()=>{acoes.textContent='0'+(2+Math.floor(Math.random()*3));acoes.style.opacity=1;},250);
+      }
+    }
+    function frame(now){
+      if(t0===null){t0=now;lap=-1;}
+      const lapNow=Math.floor((now-t0)/(CYCLE+PAUSE));
+      if(lapNow!==lap){lap=lapNow;nodes.forEach(n=>n.done=false);}
+      const e=(now-t0)%(CYCLE+PAUSE);
+      const head=Math.min(1,e/CYCLE)*(L+SEG);
+      show(head);
+      nodes.forEach(n=>{if(!n.done&&head>=n.at){n.done=true;hit(n);}});
+      if(vis)raf=requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(es=>{
+      const on=es[0].isIntersecting;
+      if(on&&!vis){vis=true;t0=null;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);}
+      else if(!on)vis=false;
+    },{threshold:.2}).observe(svg);
+  })();
+
+  // Pulso dos resultados: curva de custo que se transforma nos indicadores medidos
+  (function(){
+    const cv=document.getElementById('pulse');
+    if(!cv)return;
+    const ctx=cv.getContext('2d');
+    const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let w=0,h=0;
+    function size(){
+      const dpr=Math.min(devicePixelRatio||1,2);
+      w=cv.clientWidth;h=cv.clientHeight;
+      cv.width=w*dpr;cv.height=h*dpr;
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    size();
+    addEventListener('resize',size);
+
+    // Curva de custo: alta no início, cai com a telemetria
+    const sig=x=>1/(1+Math.exp(-x));
+    const curve=x=>0.24
+      +0.47*sig((x-0.46)*7)
+      +0.022*Math.sin(x*21+1.2)*(1-0.45*x)
+      +0.011*Math.sin(x*47);
+
+    // Indicadores medidos (estudo ITL, mesmos da seção de resultados)
+    const IND=[
+      {p:66,l:['Acidentes com','danos materiais']},
+      {p:100,l:['Acidentes com','vítimas']},
+      {p:50,l:['Frenagens','bruscas']},
+      {p:84,l:['Excessos de','velocidade']},
+      {p:69,l:['Motoristas','reincidentes']}
+    ];
+
+    const N=1500,P=[];
+    const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+    for(let i=0;i<N;i++){
+      P.push({t:Math.random(),o:gauss()*0.06*(0.35+Math.random()),
+        s:Math.random()*1.9+0.9,a:Math.random()*0.5+0.12,
+        ph:Math.random()*6.283,sp:Math.random()*0.9+0.3,
+        u:Math.random(),v:Math.random()});
+    }
+    const lerp=(a,b,k)=>a+(b-a)*k;
+    function col(t,a){
+      let r,gr,b;
+      if(t<.55){const k=t/.55;r=lerp(50,124,k);gr=lerp(169,201,k);b=lerp(217,234,k);}
+      else{const k=(t-.55)/.45;r=lerp(124,127,k);gr=lerp(201,191,k);b=lerp(234,80,k);}
+      return 'rgba('+(r|0)+','+(gr|0)+','+(b|0)+','+a+')';
+    }
+    const clamp01=x=>x<0?0:x>1?1:x;
+    const ease=x=>x*x*(3-2*x);
+
+    // Fases: o ponto percorre a curva → partículas viram barras → seguram → voltam
+    const T1=8.5,T2=1.2,T3=6,T4=1.2,TT=T1+T2+T3+T4;
+    // Só anima com o gráfico na tela; ao reaparecer, recomeça pela curva
+    let t0p=null,vis=false;
+
+    function frame(now){
+      if(t0p===null)t0p=now;
+      const tm=(now-t0p)/1000;
+      const tc=reduce?0:tm%TT;
+      let k; // 0 = curva · 1 = barras
+      if(tc<T1)k=0;
+      else if(tc<T1+T2)k=ease((tc-T1)/T2);
+      else if(tc<T1+T2+T3)k=1;
+      else k=ease(1-(tc-T1-T2-T3)/T4);
+      const ka=1-k;
+
+      ctx.clearRect(0,0,w,h);
+
+      // Geometria das barras
+      const base=h-46,maxH=h-150;
+      const slot=w/IND.length,bw=slot*0.52;
+
+      // Rótulos do topo
+      ctx.textAlign='left';
+      ctx.font='700 10.5px "DM Sans",sans-serif';
+      const y0=curve(0)*h;
+      if(ka>0.02){
+        ctx.fillStyle='rgba(255,255,255,'+(0.55*ka)+')';
+        ctx.fillText('C U S T O   D E   C O M B U S T Í V E L',2,y0-12);
+        ctx.strokeStyle='rgba(255,255,255,'+(0.2*ka)+')';
+        ctx.lineWidth=1;ctx.setLineDash([4,7]);
+        ctx.beginPath();ctx.moveTo(0,y0);ctx.lineTo(w,y0);ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if(k>0.02){
+        ctx.fillStyle='rgba(255,255,255,'+(0.55*k)+')';
+        ctx.fillText('R E S U L T A D O S   M E D I D O S   ·   E S T U D O   I T L',2,16);
+      }
+
+      // Partículas: interpolam entre a curva e as barras, sempre vivas
+      for(let i=0;i<N;i++){
+        const p=P[i];
+        const wob=reduce?0:Math.sin(tm*p.sp+p.ph)*0.012;
+        const cx=p.t*w,cy=(curve(p.t)+p.o+wob)*h;
+        const bi=Math.min(IND.length-1,Math.floor(p.t*IND.length));
+        const bh=IND[bi].p/100*maxH;
+        const bx=bi*slot+(slot-bw)/2+p.u*bw+(reduce?0:Math.sin(tm*p.sp+p.ph)*2.6);
+        const by=Math.min(base-1,base-p.v*bh+(reduce?0:Math.cos(tm*p.sp*0.85+p.ph)*2.6));
+        const x=lerp(cx,bx,k),y=lerp(cy,by,k);
+        const tw=reduce?1:(0.72+0.28*Math.sin(tm*1.7+p.ph));
+        const ct=reduce?p.t:clamp01(p.t+0.05*Math.sin(tm*0.8+p.ph));
+        ctx.fillStyle=col(ct,Math.min(1,p.a*tw*(1+0.8*k)));
+        ctx.fillRect(x,y,p.s,p.s);
+      }
+
+      if(ka>0.02){
+        // Linha da curva com gradiente céu → verde
+        const gr=ctx.createLinearGradient(0,0,w,0);
+        gr.addColorStop(0,'rgba(50,169,217,0)');
+        gr.addColorStop(.25,'rgba(50,169,217,'+(0.9*ka)+')');
+        gr.addColorStop(.6,'rgba(124,201,234,'+(0.95*ka)+')');
+        gr.addColorStop(1,'rgba(127,191,80,'+(0.85*ka)+')');
+        ctx.strokeStyle=gr;ctx.lineWidth=2.2;
+        ctx.shadowColor='rgba(50,169,217,'+(0.75*ka)+')';ctx.shadowBlur=14;
+        ctx.beginPath();
+        for(let x=0;x<=w;x+=3){
+          const t=x/w;
+          const wob=reduce?0:Math.sin(tm*1.2+t*9)*0.005;
+          const y=(curve(t)+wob)*h;
+          x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+        }
+        ctx.stroke();ctx.shadowBlur=0;
+        // Redução no fim da curva
+        const ye=curve(1)*h;
+        ctx.fillStyle='rgba(127,191,80,'+ka+')';
+        ctx.fillRect(w-7,ye-3.5,7,7);
+        ctx.font='700 12.5px "DM Sans",sans-serif';
+        ctx.textAlign='right';
+        ctx.fillText('redução de até 8% no consumo',w-2,ye+26);
+        // Ponto viajante
+        if(!reduce&&tc<T1){
+          const tt=tc/T1;
+          const yd=curve(tt)*h;
+          ctx.fillStyle='rgba(255,255,255,'+(0.3*ka)+')';
+          ctx.fillRect(tt*w-5,yd-5,10,10);
+          ctx.fillStyle='rgba(255,255,255,'+ka+')';
+          ctx.fillRect(tt*w-2,yd-2,4,4);
+        }
+      }
+
+      // Números e rótulos das barras
+      if(k>0.02){
+        const kt=clamp01((k-0.55)/0.45);
+        ctx.strokeStyle='rgba(255,255,255,'+(0.22*k)+')';
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(0,base+1);ctx.lineTo(w,base+1);ctx.stroke();
+        if(kt>0){
+          ctx.textAlign='center';
+          for(let b2=0;b2<IND.length;b2++){
+            const c=b2*slot+slot/2;
+            const bh=IND[b2].p/100*maxH;
+            ctx.fillStyle='rgba(255,255,255,'+kt+')';
+            ctx.font='800 21px "DM Sans",sans-serif';
+            ctx.fillText('−'+IND[b2].p+'%',c,base-bh-12);
+            ctx.fillStyle='rgba(255,255,255,'+(0.62*kt)+')';
+            ctx.font='600 10.5px "DM Sans",sans-serif';
+            ctx.fillText(IND[b2].l[0],c,base+17);
+            ctx.fillText(IND[b2].l[1],c,base+30);
+          }
+        }
+      }
+
+      if(!reduce&&vis)rafP=requestAnimationFrame(frame);
+    }
+    let rafP;
+    new IntersectionObserver(es=>{
+      const on=es[0].isIntersecting;
+      if(on&&!vis){vis=true;t0p=null;size();cancelAnimationFrame(rafP);rafP=requestAnimationFrame(frame);}
+      else if(!on)vis=false;
+    },{threshold:.25}).observe(cv);
+  })();
+
+  /* ---- Segmentos: cards em leque (clicar em um card lateral traz para o centro) ---- */
+  (function(){
+    const fan=document.getElementById('sgFan'); if(!fan) return;
+    const cards=[...fan.querySelectorAll('.sg2-card')];
+    const tabs=[...document.querySelectorAll('.sg2-tabs button')];
+    const panels=[...document.querySelectorAll('.sg2-panel')];
+    let active=1;
+    function show(i){
+      active=(i+cards.length)%cards.length;
+      cards.forEach((c,k)=>{
+        const d=(k-active+cards.length)%cards.length;
+        c.dataset.pos=d===0?'c':(d===1?'r':'l');
+      });
+      tabs.forEach((t,k)=>{t.classList.toggle('on',k===active);t.setAttribute('aria-selected',k===active)});
+      panels.forEach((p,k)=>p.classList.toggle('on',k===active));
+    }
+    cards.forEach((c,k)=>{
+      c.addEventListener('click',()=>{if(k!==active)show(k)});
+      c.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&k!==active){e.preventDefault();show(k)}});
+    });
+    tabs.forEach((t,k)=>t.addEventListener('click',()=>show(k)));
+    let x0=null;
+    fan.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    fan.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)show(active+(dx<0?1:-1));x0=null});
+  })();
+</script>
+</body>
+</html>
