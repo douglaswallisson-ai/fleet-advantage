@@ -46,10 +46,10 @@ function Hero() {
     <section className="relative overflow-hidden bg-gradient-hero text-white">
       <div className="absolute inset-0 opacity-30">
         <Backdrop image={cameraImg} eager />
-        <div className="absolute inset-0 bg-gradient-to-r from-[oklch(0.16_0.05_260)] via-[oklch(0.16_0.05_260)]/85 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy-deep/95 via-brand-navy-deep/70 to-transparent" />
       </div>
       <div className="relative mx-auto max-w-4xl px-6 py-24 text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest backdrop-blur">
+        <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur">
           <Gauge className="h-3.5 w-3.5 text-brand-green" /> TELEMETRIA AVANÇADA
         </span>
         <h1 className="mt-6 text-5xl font-bold leading-[1.05] md:text-6xl">SS Performance</h1>
@@ -60,7 +60,7 @@ function Hero() {
         <Link
           to="/contato"
           search={{ plano: "SS Performance" }}
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-semibold text-[oklch(0.15_0.03_260)] transition-transform hover:-translate-y-0.5"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-semibold text-white transition-transform"
         >
           Simular meu plano <ArrowRight className="h-4 w-4" />
         </Link>

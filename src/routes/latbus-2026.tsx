@@ -36,7 +36,7 @@ function LatBus2026() {
         <section className="relative overflow-hidden bg-gradient-hero py-16 text-center text-white">
           <div className="mx-auto max-w-2xl px-6">
             <SSOrb size={72} halo className="mx-auto text-brand-green" />
-            <span className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest backdrop-blur">
+            <span className="mt-6 inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur">
               LAT.BUS 2026
             </span>
             <h1 className="mt-5 text-3xl font-bold leading-tight md:text-4xl">

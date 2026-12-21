@@ -54,7 +54,9 @@ function Contato() {
         <section className="relative overflow-hidden bg-gradient-hero py-20 text-white">
           <div className="relative mx-auto flex max-w-6xl flex-col items-start gap-8 px-6 md:flex-row md:items-center md:justify-between">
             <div>
-              <span className="text-xs font-bold tracking-widest text-brand-green">CONTATO</span>
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-brand-sky-soft">
+                CONTATO
+              </span>
               <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight md:text-5xl">
                 20 minutos para ver onde sua frota está perdendo dinheiro.
               </h1>
@@ -187,7 +189,7 @@ function ContactCard({
 }) {
   const inner = (
     <>
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-hero text-white">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-secondary text-brand-blue">
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0">

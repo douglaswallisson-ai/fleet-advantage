@@ -73,7 +73,7 @@ export function Carrossel({
         type="button"
         aria-label="Imagem anterior"
         onClick={() => ir(i - 1)}
-        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[oklch(0.15_0.03_260)]/50 text-white opacity-0 backdrop-blur transition-opacity hover:bg-[oklch(0.15_0.03_260)]/70 focus-visible:opacity-100 group-hover/car:opacity-100"
+        className="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-navy-deep/50 text-white opacity-0 backdrop-blur transition-opacity hover:bg-brand-navy-deep/70 focus-visible:opacity-100 group-hover/car:opacity-100"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -81,7 +81,7 @@ export function Carrossel({
         type="button"
         aria-label="Próxima imagem"
         onClick={() => ir(i + 1)}
-        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[oklch(0.15_0.03_260)]/50 text-white opacity-0 backdrop-blur transition-opacity hover:bg-[oklch(0.15_0.03_260)]/70 focus-visible:opacity-100 group-hover/car:opacity-100"
+        className="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-navy-deep/50 text-white opacity-0 backdrop-blur transition-opacity hover:bg-brand-navy-deep/70 focus-visible:opacity-100 group-hover/car:opacity-100"
       >
         <ChevronRight className="h-5 w-5" />
       </button>

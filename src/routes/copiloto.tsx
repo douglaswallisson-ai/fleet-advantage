@@ -36,7 +36,7 @@ function Hero() {
     <section className="relative overflow-hidden bg-gradient-hero text-white">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 lg:grid-cols-[1fr_auto] lg:text-left">
         <div className="text-center lg:text-left">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest backdrop-blur">
+          <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur">
             <Bot className="h-3.5 w-3.5 text-brand-green" /> COPILOTO DO MOTORISTA
           </span>
           <h1 className="mt-6 text-5xl font-bold leading-[1.05] md:text-6xl">
@@ -49,7 +49,7 @@ function Hero() {
           <Link
             to="/contato"
             search={{ plano: "Copiloto SS" }}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-semibold text-[oklch(0.15_0.03_260)] transition-transform hover:-translate-y-0.5"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-brand-green px-6 py-3.5 text-sm font-semibold text-white transition-transform"
           >
             Simular meu plano <ArrowRight className="h-4 w-4" />
           </Link>
@@ -216,7 +216,7 @@ function CTA() {
         </p>
         <Link
           to="/produtos/ss-performance"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform"
         >
           Conhecer o SS Performance <ArrowRight className="h-4 w-4" />
         </Link>

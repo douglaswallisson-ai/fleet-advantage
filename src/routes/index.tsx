@@ -16,10 +16,6 @@ export const Route = createFileRoute("/")({
       ...base,
       links: [
         ...(base.links ?? []),
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=DM+Mono:wght@400;500&display=swap",
-        },
         { rel: "stylesheet", href: novaCss },
         { rel: "preload", as: "video", href: "/novo/video/hero-principal.mp4" },
       ],

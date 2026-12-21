@@ -111,12 +111,12 @@ export function TiersRecap({
                 }`}
               >
                 {t.badge && (
-                  <span className="absolute -top-3 left-8 rounded-full bg-brand-green px-3 py-1 text-[10px] font-bold tracking-wider text-[oklch(0.15_0.03_260)]">
+                  <span className="absolute -top-3 left-8 bg-brand-green px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-white">
                     {t.badge}
                   </span>
                 )}
                 <span
-                  className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide ${
+                  className={`inline-flex w-fit items-center px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.1em] ${
                     isDark ? "bg-white/10 text-white/80" : "bg-secondary text-muted-foreground"
                   }`}
                 >
@@ -148,7 +148,7 @@ export function TiersRecap({
                 ) : (
                   <Link
                     to={t.href}
-                    className={`mt-6 inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition-transform hover:-translate-y-0.5 ${isDark ? "bg-brand-green text-[oklch(0.15_0.03_260)]" : "bg-primary text-primary-foreground"}`}
+                    className={`mt-6 inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition-transform ${isDark ? "bg-brand-green text-white" : "bg-primary text-primary-foreground"}`}
                   >
                     Ver mais
                   </Link>

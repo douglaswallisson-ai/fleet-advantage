@@ -70,17 +70,17 @@ function Hero() {
       {/* Fundo provisório — ver IMAGENS em site-config.ts */}
       <div className="absolute inset-0 opacity-35">
         <Backdrop image={IMAGENS.folha} />
-        <div className="absolute inset-0 bg-gradient-to-r from-[oklch(0.16_0.05_260)] via-[oklch(0.16_0.05_260)]/85 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-navy-deep/95 via-brand-navy-deep/70 to-transparent" />
       </div>
       {IMAGENS_PROVISORIAS && (
-        <span className="absolute right-4 top-4 z-10 rounded-full bg-[oklch(0.15_0.03_260)]/80 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white backdrop-blur">
+        <span className="absolute right-4 top-4 z-10 bg-brand-navy-deep/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white backdrop-blur">
           IMAGEM PROVISÓRIA
         </span>
       )}
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest backdrop-blur">
+          <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur">
             <Leaf className="h-3.5 w-3.5 text-brand-green" /> CERTIFICAÇÃO SS
           </span>
           <h1 className="mt-6 text-5xl font-bold leading-[1.05] md:text-6xl">Selo Verde SS</h1>
@@ -115,7 +115,7 @@ function CartaoCertificado() {
           <div className="text-xs font-semibold tracking-widest text-muted-foreground">
             FROTA CERTIFICADA
           </div>
-          <div className="mt-1 text-2xl font-bold text-[oklch(0.15_0.03_260)]">
+          <div className="mt-1 text-2xl font-bold text-white">
             SS GREEN · {new Date().getFullYear()}
           </div>
         </div>
@@ -189,12 +189,12 @@ function ConsultaSelo() {
           placeholder="Insira aqui o CNPJ"
           value={cnpj}
           onChange={(e) => setCnpj(formatCnpj(e.target.value))}
-          className="min-w-0 flex-1 rounded-xl border border-white/25 bg-white/95 px-4 py-3.5 text-sm text-[oklch(0.15_0.03_260)] outline-none transition placeholder:text-[oklch(0.5_0.02_260)] focus:ring-2 focus:ring-brand-green/60"
+          className="min-w-0 flex-1 rounded-xl border border-white/25 bg-white/95 px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-[oklch(0.5_0.02_260)] focus:ring-2 focus:ring-brand-green/60"
         />
         <button
           type="submit"
           disabled={carregando}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-[oklch(0.15_0.03_260)] transition-transform hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-green px-6 py-3.5 text-sm font-semibold text-white transition-transform disabled:opacity-60 disabled:hover:translate-y-0"
         >
           {carregando ? (
             <>
@@ -240,7 +240,7 @@ function ResultadoConsulta({ resultado }: { resultado: Resultado }) {
                 <dt className="text-[10px] font-semibold tracking-widest text-white/60">
                   {i.rotulo.toUpperCase()}
                 </dt>
-                <dd className="mt-1 text-lg font-bold text-brand-green">{i.valor}</dd>
+                <dd className="mt-1 text-lg font-bold text-brand-sky">{i.valor}</dd>
               </div>
             ))}
           </dl>
@@ -501,7 +501,7 @@ function Beneficios() {
           <Link
             to="/contato"
             search={{ plano: "Selo Verde SS" }}
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform"
           >
             Conquistar o Selo Verde SS <ArrowRight className="h-4 w-4" />
           </Link>
@@ -589,7 +589,7 @@ function CTAFinal() {
           <Link
             to="/contato"
             search={{ plano: "Selo Verde SS" }}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-card transition-transform"
           >
             Quero o Selo Verde SS <ArrowRight className="h-4 w-4" />
           </Link>

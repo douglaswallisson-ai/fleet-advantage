@@ -27,7 +27,9 @@ function QuemSomos() {
         <section className="bg-gradient-hero py-24 text-white">
           <div className="mx-auto max-w-4xl px-6 text-center">
             <SSOrb size={104} halo className="mx-auto mb-8 text-brand-green" />
-            <span className="text-xs font-bold tracking-widest text-brand-green">QUEM SOMOS</span>
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-brand-sky-soft">
+              QUEM SOMOS
+            </span>
             <h1 className="mt-4 text-5xl font-bold md:text-6xl">
               Nascemos da telemetria.
               <br />
@@ -90,7 +92,7 @@ function QuemSomos() {
                 },
               ].map(({ icon: Icon, t, d }) => (
                 <div key={t} className="rounded-2xl border border-border bg-card p-6 shadow-card">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-hero text-white">
+                  <div className="flex h-11 w-11 items-center justify-center bg-secondary text-brand-blue">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-5 text-lg font-bold">{t}</h3>
@@ -135,8 +137,8 @@ function QuemSomos() {
                     key={v.t}
                     className="flex gap-4 rounded-2xl border border-border bg-card p-6 shadow-card"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-green text-sm font-bold text-[oklch(0.15_0.03_260)]">
-                      {i + 1}
+                    <span className="w-7 shrink-0 pt-0.5 font-mono text-sm text-brand-sky">
+                      {String(i + 1).padStart(2, "0")}
                     </span>
                     <div>
                       <h4 className="text-base font-bold">{v.t}</h4>

@@ -29,7 +29,7 @@ export function ReferralCalculator({ compact = false }: { compact?: boolean }) {
       className={`rounded-3xl border border-border bg-card shadow-card ${compact ? "p-6" : "p-8 md:p-10"}`}
     >
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-hero text-white">
+        <div className="flex h-11 w-11 items-center justify-center bg-secondary text-brand-blue">
           <Wallet className="h-5 w-5" />
         </div>
         <div>
@@ -68,7 +68,7 @@ export function ReferralCalculator({ compact = false }: { compact?: boolean }) {
 
       <div className="mt-6 border-t border-border pt-6">
         <div className="text-xs text-muted-foreground">Sua recompensa</div>
-        <div className="mt-1 text-4xl font-bold text-brand-green">{formatBRL(recompensa)}</div>
+        <div className="mt-1 text-4xl font-bold text-brand-sky">{formatBRL(recompensa)}</div>
         <div className="mt-1.5 text-xs text-muted-foreground">
           {veiculos} veículo{veiculos === 1 ? "" : "s"} × {formatBRL(VALOR_POR_VEICULO)}
         </div>

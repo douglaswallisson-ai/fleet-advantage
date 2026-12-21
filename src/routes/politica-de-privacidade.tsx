@@ -25,7 +25,9 @@ function Privacidade() {
       <main>
         <section className="bg-gradient-hero py-20 text-white">
           <div className="mx-auto max-w-3xl px-6">
-            <span className="text-xs font-bold tracking-widest text-brand-green">LGPD</span>
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-brand-sky-soft">
+              LGPD
+            </span>
             <h1 className="mt-4 text-4xl font-bold md:text-5xl">Política de Privacidade</h1>
             <p className="mt-4 text-sm text-white/70">Última atualização: {UPDATED_AT}</p>
           </div>

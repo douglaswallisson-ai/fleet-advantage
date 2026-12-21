@@ -42,7 +42,9 @@ function BlogIndex() {
       <main>
         <section className="bg-gradient-hero py-20 text-white">
           <div className="mx-auto max-w-7xl px-6">
-            <span className="text-xs font-bold tracking-widest text-brand-green">BLOG</span>
+            <span className="font-mono text-xs uppercase tracking-[0.12em] text-brand-sky-soft">
+              BLOG
+            </span>
             <h1 className="mt-4 max-w-2xl text-4xl font-bold md:text-5xl">
               Inteligência que vira decisão — em texto.
             </h1>
@@ -58,7 +60,7 @@ function BlogIndex() {
             <Link
               to="/blog/$slug"
               params={{ slug: destaque.slug }}
-              className="group grid overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-shadow hover:shadow-elegant lg:grid-cols-2"
+              className="group grid overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-shadow lg:grid-cols-2"
             >
               <div className="relative aspect-[16/9] overflow-hidden lg:aspect-auto">
                 <Media
@@ -89,7 +91,7 @@ function BlogIndex() {
                   key={post.slug}
                   to="/blog/$slug"
                   params={{ slug: post.slug }}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-shadow hover:shadow-elegant"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-card transition-shadow"
                 >
                   <div className="relative aspect-[16/9] overflow-hidden">
                     <Media
@@ -124,7 +126,7 @@ function BlogIndex() {
 function PostMeta({ categoria, data, min }: { categoria: string; data: string; min: number }) {
   return (
     <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-      <span className="rounded-full bg-brand-sky/10 px-2.5 py-1 font-semibold text-brand-sky">
+      <span className="bg-brand-sky/10 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-brand-blue">
         {categoria}
       </span>
       <span className="inline-flex items-center gap-1">

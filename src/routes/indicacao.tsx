@@ -41,11 +41,11 @@ function Indicacao() {
             <div className="absolute inset-0 bg-gradient-hero opacity-80" />
           </div>
           <div className="relative mx-auto max-w-6xl px-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold tracking-widest backdrop-blur">
+            <span className="inline-flex items-center gap-2 border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur">
               <Gift className="h-3.5 w-3.5 text-brand-green" /> PROGRAMA DE INDICAÇÃO SS
             </span>
             <h1 className="mt-6 max-w-3xl text-5xl font-bold leading-[1.05] md:text-6xl">
-              Indique a SS e ganhe <span className="text-brand-green">R$ 30</span> por veículo da
+              Indique a SS e ganhe <span className="text-brand-sky-soft">R$ 30</span> por veículo da
               frota.
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-white/80">
@@ -55,7 +55,7 @@ function Indicacao() {
             <div className="mt-10 flex flex-wrap gap-3">
               <a
                 href="#calculadora"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-[oklch(0.15_0.03_260)] shadow-glow transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-green px-7 py-4 text-sm font-semibold text-white shadow-glow transition-transform"
               >
                 Simular minha recompensa <ArrowRight className="h-4 w-4" />
               </a>
@@ -97,7 +97,7 @@ function Indicacao() {
                 className="relative rounded-3xl border border-border bg-card p-8 shadow-card"
               >
                 <div className="text-6xl font-bold text-brand-sky/20">{s}</div>
-                <div className="mt-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-hero text-white">
+                <div className="mt-2 flex h-11 w-11 items-center justify-center bg-secondary text-brand-blue">
                   <Icon className="h-5 w-5" />
                 </div>
                 <h3 className="mt-5 text-xl font-bold">{t}</h3>

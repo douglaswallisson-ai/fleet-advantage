@@ -302,7 +302,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={status === "sending"}
-      className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+      className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
     >
       {status === "sending" ? (
         <>

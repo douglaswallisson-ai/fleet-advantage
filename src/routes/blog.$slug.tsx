@@ -77,7 +77,7 @@ function PostPage() {
                 <ArrowLeft className="h-4 w-4" /> Blog
               </Link>
               <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-white/70">
-                <span className="rounded-full bg-brand-green/20 px-2.5 py-1 font-semibold text-brand-green">
+                <span className="border border-white/20 bg-white/10 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-brand-sky-soft">
                   {post.categoria}
                 </span>
                 <span className="inline-flex items-center gap-1">
@@ -117,7 +117,7 @@ function PostPage() {
               href={especialistaHref()}
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform hover:-translate-y-0.5"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground shadow-card transition-transform"
             >
               Falar com especialista <ArrowRight className="h-4 w-4" />
             </a>
@@ -133,7 +133,7 @@ function PostPage() {
                   key={p.slug}
                   to="/blog/$slug"
                   params={{ slug: p.slug }}
-                  className="group flex gap-5 rounded-3xl border border-border bg-card p-5 shadow-card transition-shadow hover:shadow-elegant"
+                  className="group flex gap-5 rounded-3xl border border-border bg-card p-5 shadow-card transition-shadow"
                 >
                   <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-2xl">
                     <Media image={p.cover || CAPA_PADRAO} alt={p.titulo} />
@@ -181,8 +181,8 @@ function PostBody({ post }: { post: Post }) {
             <ol key={i} className="space-y-3">
               {b.itens.map((item, idx) => (
                 <li key={item} className="flex items-start gap-3 text-base text-muted-foreground">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-green/15 text-sm font-bold text-[oklch(0.3_0.12_138)]">
-                    {idx + 1}
+                  <span className="mt-0.5 w-6 shrink-0 font-mono text-sm text-brand-sky">
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span>{item}</span>
                 </li>

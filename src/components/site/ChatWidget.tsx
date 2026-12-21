@@ -94,7 +94,7 @@ export function ChatWidget() {
           aria-hidden="true"
           tabIndex={-1}
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-[oklch(0.15_0.03_260)]/40 backdrop-blur-[2px] sm:bg-transparent sm:backdrop-blur-none"
+          className="fixed inset-0 z-40 bg-brand-navy-deep/40 backdrop-blur-[2px] sm:bg-transparent sm:backdrop-blur-none"
         />
       )}
 
@@ -165,7 +165,7 @@ export function ChatWidget() {
                         href={wpp}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[oklch(0.6_0.16_145)] px-4 py-3.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
+                        className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-[oklch(0.6_0.16_145)] px-4 py-3.5 text-sm font-semibold text-white transition-transform"
                       >
                         <MessageCircle className="h-4 w-4" /> Conversar no WhatsApp
                       </a>
@@ -248,7 +248,7 @@ export function ChatWidget() {
                     <button
                       type="submit"
                       disabled={status === "sending"}
-                      className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+                      className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-transform disabled:opacity-60 disabled:hover:translate-y-0"
                     >
                       {status === "sending" ? (
                         <>
